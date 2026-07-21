@@ -267,12 +267,14 @@ def _splash_open_positions(artifact_dir: Path) -> tuple[list[dict[str, Any]], fl
             if str(entry.get("contest_id")) in settled_contest_ids:
                 continue
             stake = float(entry.get("entry_fee_dollars", 0.0))
+            players = entry.get("players") or []
+            lineup_label = ", ".join(players) if players else entry.get("lineup_id", "lineup")
             positions.append(
                 {
                     "id": str(entry.get("entry_id", "splash-entry")),
                     "description": (
                         f"{entry.get('contest_name', 'contest')}: "
-                        f"{entry.get('lineup_id', 'lineup')} (${stake:.0f})"
+                        f"{lineup_label} (${stake:.0f})"
                     ),
                     "stake": stake,
                     "placed_at": entry.get("entered_at"),
