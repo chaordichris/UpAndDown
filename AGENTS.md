@@ -1,28 +1,27 @@
 # UpAndDown Workspace Instructions
 
-## Scope
+## Repository Boundaries
 
-This file applies to the full workspace. The product code lives in `golf-trading/`.
+- There is no root build tool. `golf-trading/` is the Python strategy system; `control-plane/` is a separate zero-dependency Node dashboard.
+- Read `golf-trading/AGENTS.md` before changing Python product code. Read `control-plane/README.md` and `control-plane/CONTRACT.md` before changing the dashboard or status contract.
+- For golf architecture and backlog decisions, `golf-trading/agent.md` and `golf-trading/docs/agent-execution-plan.md` are authoritative; use the root build plans for broader context.
+- The canonical shared skill sources are under `skills/`; `.codex/skills/` contains mirrors for Codex-specific discovery.
 
-## Read First
+## Commands
 
-- `upanddown-build-plan.md`
-- `upanddown-build-plan-v0.2-addendum.md`
-- `golf-trading/agent.md`
-- `golf-trading/docs/agent-execution-plan.md`
-- `golf-trading/AGENTS.md` when editing inside `golf-trading/`
+- Python setup: from `golf-trading/`, run `python3 -m pip install -e ".[dev]"`, copy `config/.env.example` to `.env`, then `make init-db`.
+- Python verification: from `golf-trading/`, `make check` runs `ruff check src/ tests/` before pytest; use `make test`, `make lint`, or focused `PYTHONPATH=. .venv/bin/python -m pytest path/to/test.py -q` as needed.
+- Operational Python scripts use `PYTHONPATH=. .venv/bin/python`, not bare `python3`; run them from `golf-trading/` unless a script explicitly says otherwise.
+- The canonical tournament-week workflow is `golf-trading/scripts/run-week.sh`: review `picks-dry` artifacts before `picks-persist`, then ticket and manually operate through `tickets`/`console`. Do not sweep stale candidates without checking the event.
+- Control-plane verification is `cd control-plane && npm test`; `npm start` serves only on `127.0.0.1:4600` and requires Node 18+ but no `npm install`.
 
-## Shared Skill Sources
+## Control-Plane Boundary
 
-- `skills/karpathy-coding/SKILL.md` is the tool-agnostic source.
-- `.codex/skills/karpathy-coding/SKILL.md` is the Codex mirror.
-- `skills/github-best-practices/SKILL.md` is the tool-agnostic source.
-- `.codex/skills/github-best-practices/SKILL.md` is the Codex mirror.
+- The dashboard reads only atomic JSON status files under `golf-trading/artifacts/control-plane/`; it does not import strategy code or access the strategy database. Preserve `CONTRACT.md` and its `inputs_hash`/staleness semantics.
+- `control-plane/config/control-plane.json` is a fixed-argv, `shell:false` action whitelist with no user-supplied arguments. Treat additions or parameterization as a security-boundary change; parameterized weekly runs belong to the CLI.
 
-## Workspace Rules
+## Golf Constraints
 
-- Treat `golf-trading/agent.md` as the project charter.
-- Treat `golf-trading/docs/agent-execution-plan.md` as the current implementation backlog and handoff contract.
-- Keep DataGolf as the anchor model. Do not add custom golf-model overlays in MVP work.
-- Prefer manual execution, provenance, and auditability over convenience automation.
-- When phase status or workstream boundaries change, update the relevant docs in the same change.
+- Keep DataGolf as the pricing/model anchor, preserve manual bet placement, and prefer provenance, replayability, and auditability over convenience automation. Detailed conventions and phase rules are in the nested golf instructions.
+- Keep secrets in `golf-trading/.env`; raw data, databases, reports, and Python build/test artifacts are ignored by `.gitignore`.
+- When a golf phase or workstream boundary changes, update the relevant project docs in the same change.

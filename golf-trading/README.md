@@ -2,8 +2,8 @@
 
 A systematic golf betting framework for PGA Tour pre-tournament markets.
 
-**Status:** Phase 2 baseline complete; Phase 3 paper trading underway  
-**Philosophy:** Survival first. DataGolf as pricing anchor. Matchups as core edge engine.
+**Status:** Phase 2 baseline complete; Phase 3 evidence collection underway
+**Philosophy:** Survival first. DataGolf as pricing anchor. Manual execution with auditable provenance.
 
 ## Quick start
 
@@ -75,8 +75,8 @@ read-only artifact dashboard with a small fixed-argument action whitelist.
 | 0 | ✅ Complete | Foundation: repo, config, storage, tests |
 | 1 | ✅ Complete | Ingestion + normalization |
 | 2 | ✅ Complete | Pricing + baseline risk engine |
-| 3 | In progress | Paper trading |
-| 4 | ⏳ | Shadow live |
+| 3 | In progress | Real operator-entered paper-trading evidence and phase-gate review |
+| 4 | Guardrails built; gated | Minimum-stake shadow-live workflow; not a Phase 3 substitute |
 | 5 | ⏳ | Capital deployment |
 | 6 | ⏳ | Iteration + expansion |
 
