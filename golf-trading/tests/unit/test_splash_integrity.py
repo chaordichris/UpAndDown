@@ -182,6 +182,38 @@ class TestMappings:
         pool = _pool((), (), review_items=(item,))
         assert check_unresolved_mappings(pool).passed
 
+    def test_acknowledged_exclusion_is_excluded_from_block(self) -> None:
+        item = SplashPlayerMappingReviewItem(
+            splash_player_id="x",
+            splash_player_name="Rank Mismatch",
+            splash_datagolf_rank=30,
+            reason="datagolf_rank_mismatch",
+            candidates=("Some Candidate",),
+            inputs_hash="review",
+        )
+        pool = _pool((), (), review_items=(item,))
+
+        check = check_unresolved_mappings(pool, acknowledged_exclusions=frozenset({"x"}))
+
+        assert check.passed
+        assert check.data["acknowledged_excluded_count"] == 1
+
+    def test_non_acknowledged_unresolved_mapping_still_blocks(self) -> None:
+        item = SplashPlayerMappingReviewItem(
+            splash_player_id="x",
+            splash_player_name="Rank Mismatch",
+            splash_datagolf_rank=30,
+            reason="datagolf_rank_mismatch",
+            candidates=("Some Candidate",),
+            inputs_hash="review",
+        )
+        pool = _pool((), (), review_items=(item,))
+
+        check = check_unresolved_mappings(pool, acknowledged_exclusions=frozenset({"some-other-id"}))
+
+        assert not check.passed
+        assert check.data["acknowledged_excluded_count"] == 1
+
 
 class TestAnchorsAndPlayers:
     def test_missing_anchor_names_players(self) -> None:

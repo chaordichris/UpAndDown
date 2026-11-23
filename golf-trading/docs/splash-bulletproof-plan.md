@@ -107,6 +107,21 @@ out-of-repo-root fixtures (falls back to an absolute path instead of raising).
 Golden-diff verified byte-identical (including `artifact_hash`) against the
 pre-refactor generator output.
 
+The generator also gained an `--acknowledge-exclusion` / `acknowledged_exclusions`
+escape hatch: an operator-supplied, explicit set of Splash player IDs
+confirmed by hand to be genuinely absent from DataGolf's coverage (not a
+name-formatting bug), excluded from the hard-review BLOCK in both
+`_hard_review_items` and `integrity.check_unresolved_mappings` /
+`run_preflight`. It is never populated by default and never silently widens
+what's excluded — a non-acknowledged unresolved mapping still blocks.
+`SplashRunConfig.acknowledged_exclusions` and `run_splash_week.py`'s
+`--acknowledge-exclusion` flag thread it through the orchestrated pipeline.
+
+Contest-series presets (`series.py`) are Python-only for now; graduating them
+into the `settings.yaml` `splash:` block is explicitly SP-4's job, not this
+slice's — `SplashConfig.series` and the settings block only carry the preset
+*name* (`rungood`), not its parameter values.
+
 **Still open (deferred slices):** graduate the contest-series config and the
 remaining anchor-shape/API params into the fuller SP-4 `settings.yaml` block;
 wire the live discover/capture/enrich/anchors handlers end to end (today they

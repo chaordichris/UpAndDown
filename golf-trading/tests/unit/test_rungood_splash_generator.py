@@ -162,6 +162,54 @@ def test_missing_score_anchor_blocks_when_tier_has_no_anchored_players() -> None
     ]
 
 
+def test_acknowledged_exclusion_removes_the_unresolved_mapping_from_hard_review() -> None:
+    player_pool = SplashContestPlayerPool(
+        contest_id="contest",
+        slate_id="slate",
+        tiers=(),
+        player_mappings=(),
+        review_items=(
+            SplashPlayerMappingReviewItem(
+                splash_player_id="mismatch",
+                splash_player_name="Rank Mismatch",
+                splash_datagolf_rank=45,
+                reason="datagolf_rank_mismatch",
+                candidates=("dg-rank-mismatch|Rank Mismatch|rank=44",),
+                inputs_hash="review",
+            ),
+        ),
+        inputs_hash="pool",
+    )
+
+    assert generator._hard_review_items(
+        player_pool, (), acknowledged_exclusions=frozenset({"mismatch"})
+    ) == []
+
+
+def test_non_acknowledged_unresolved_mapping_still_blocks() -> None:
+    player_pool = SplashContestPlayerPool(
+        contest_id="contest",
+        slate_id="slate",
+        tiers=(),
+        player_mappings=(),
+        review_items=(
+            SplashPlayerMappingReviewItem(
+                splash_player_id="mismatch",
+                splash_player_name="Rank Mismatch",
+                splash_datagolf_rank=45,
+                reason="datagolf_rank_mismatch",
+                candidates=("dg-rank-mismatch|Rank Mismatch|rank=44",),
+                inputs_hash="review",
+            ),
+        ),
+        inputs_hash="pool",
+    )
+
+    assert generator._hard_review_items(
+        player_pool, (), acknowledged_exclusions=frozenset({"some-other-id"})
+    ) == ["unresolved_mapping:Rank Mismatch:datagolf_rank_mismatch"]
+
+
 def test_external_ownership_maps_datagolf_projection_to_splash_player_id() -> None:
     player_pool = SplashContestPlayerPool(
         contest_id="contest",
