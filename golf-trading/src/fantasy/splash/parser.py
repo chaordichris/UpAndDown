@@ -77,6 +77,7 @@ def parse_contest_detail(payload: dict[str, Any]) -> SplashContest:
         filled_entries=_optional_int(entries.get("filled")),
         max_entries=_optional_int(entries.get("max")),
         max_entries_per_user=_optional_int(entries.get("max_per_user")),
+        resizing_mode=body.get("resizing_mode"),
         payout_ladder=tuple(_parse_payouts(body.get("payout_schedule") or [], inputs_hash)),
         scoring_rules=tuple(_parse_scoring_rules(body.get("rules") or "", inputs_hash)),
         roster_rule=roster_rule,

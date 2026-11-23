@@ -14,8 +14,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from src.fantasy.splash.contest_sizing import is_resizable
 from src.fantasy.splash.models import (
     DataGolfScoreAnchor,
+    SplashContest,
     SplashContestPlayerPool,
 )
 from src.storage.hashing import stable_hash
@@ -326,13 +328,65 @@ def check_fixture_freshness(
     )
 
 
+def check_resizable_contest_fill_risk(
+    contest: SplashContest,
+    fill_warn_threshold: float = 0.5,
+) -> IntegrityCheck:
+    """Flag a RESIZABLE contest that's underfilled — Splash may lock it with a
+    smaller field and a proportionally smaller prize pool than currently
+    advertised. Non-blocking: the portfolio generator's conservative leg
+    already prices RESIZABLE contests off `filled_entries`, not the cap
+    (src/fantasy/splash/contest_sizing.py); this check exists so the operator
+    can see the fill state that pricing decision is based on.
+    """
+    resizable = is_resizable(contest)
+    fill_ratio = (
+        contest.filled_entries / contest.max_entries
+        if resizable and contest.filled_entries and contest.max_entries
+        else None
+    )
+    underfilled = resizable and fill_ratio is not None and fill_ratio < fill_warn_threshold
+    if not resizable:
+        detail = f"contest is {contest.resizing_mode or 'not RESIZABLE'}, fill risk does not apply"
+    elif fill_ratio is None:
+        detail = "RESIZABLE contest missing filled_entries or max_entries; cannot assess fill risk"
+    else:
+        detail = (
+            f"RESIZABLE contest {fill_ratio:.0%} filled "
+            f"({contest.filled_entries}/{contest.max_entries}) — "
+            f"{'below' if underfilled else 'at/above'} the {fill_warn_threshold:.0%} warn threshold"
+        )
+    return IntegrityCheck(
+        check_id="resizable_contest_fill_risk",
+        severity=SEVERITY_WARN,
+        passed=not underfilled,
+        detail=detail,
+        remediation=(
+            "no fix — informational; the conservative leg already prices off "
+            "filled_entries. Re-check fill closer to lock, or use the "
+            "sensitivity report's resizable_field_size_fraction axis to see "
+            "how the recommendation moves between current fill and the cap"
+            if underfilled
+            else ""
+        ),
+        data={
+            "resizing_mode": contest.resizing_mode,
+            "filled_entries": contest.filled_entries,
+            "max_entries": contest.max_entries,
+            "fill_ratio": round(fill_ratio, 4) if fill_ratio is not None else None,
+        },
+    )
+
+
 def run_preflight(
     player_pool: SplashContestPlayerPool,
     anchors: tuple[DataGolfScoreAnchor, ...],
     fixture_ages_hours: dict[str, float] | None = None,
     *,
+    contest: SplashContest | None = None,
     max_fixture_age_hours: float = 72.0,
     min_depth_multiple: float = 2.0,
+    resizable_fill_warn_threshold: float = 0.5,
     acknowledged_exclusions: frozenset[str] = frozenset(),
 ) -> SplashPreflightReport:
     checks: list[IntegrityCheck] = [
@@ -346,6 +400,8 @@ def run_preflight(
     ]
     if fixture_ages_hours is not None:
         checks.append(check_fixture_freshness(fixture_ages_hours, max_fixture_age_hours))
+    if contest is not None:
+        checks.append(check_resizable_contest_fill_risk(contest, resizable_fill_warn_threshold))
     return SplashPreflightReport(
         checks=tuple(checks),
         inputs_hash=stable_hash(
@@ -355,7 +411,9 @@ def run_preflight(
                 "anchors": [a.inputs_hash for a in anchors],
                 "max_fixture_age_hours": max_fixture_age_hours,
                 "min_depth_multiple": min_depth_multiple,
+                "resizable_fill_warn_threshold": resizable_fill_warn_threshold,
                 "acknowledged_exclusions": sorted(acknowledged_exclusions),
+                "contest": contest.inputs_hash if contest is not None else None,
             }
         ),
     )

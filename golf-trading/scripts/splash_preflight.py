@@ -114,6 +114,7 @@ def main() -> int:
         player_pool,
         anchors,
         ages,
+        contest=contest,
         max_fixture_age_hours=args.max_fixture_age_hours,
         min_depth_multiple=args.min_depth_multiple,
     )

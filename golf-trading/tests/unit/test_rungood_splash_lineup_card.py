@@ -36,6 +36,45 @@ def test_build_lineup_card_combines_portfolio_and_sensitivity() -> None:
     assert card["artifact_hash"]
 
 
+def test_build_lineup_card_adds_no_resizing_caveat_when_not_resizable() -> None:
+    card = build_lineup_card(
+        portfolio_artifact=_portfolio_artifact(recommendation="play"),
+        sensitivity_summary=_sensitivity_summary(),
+        portfolio_artifact_path="portfolio.json",
+        sensitivity_summary_path="sensitivity.json",
+        portfolio_name="conservative",
+    )
+    assert not any("RESIZABLE" in caveat for caveat in card["caveats"])
+
+
+def test_build_lineup_card_adds_resizing_caveat_for_resizable_contest() -> None:
+    artifact = _portfolio_artifact(recommendation="play")
+    artifact["contest"].update(
+        {
+            "resizing_mode": "RESIZABLE",
+            "filled_entries": 148,
+            "max_entries": 1000,
+            "fill_ratio": 0.148,
+            "conservative_assumed_field_size": 148,
+            "convex_assumed_field_size": 1000,
+        }
+    )
+
+    card = build_lineup_card(
+        portfolio_artifact=artifact,
+        sensitivity_summary=_sensitivity_summary(),
+        portfolio_artifact_path="portfolio.json",
+        sensitivity_summary_path="sensitivity.json",
+        portfolio_name="conservative",
+    )
+
+    resizing_caveats = [c for c in card["caveats"] if "RESIZABLE" in c]
+    assert len(resizing_caveats) == 1
+    assert "148/1000" in resizing_caveats[0]
+    assert "15%" in resizing_caveats[0]
+    assert "148 entries" in resizing_caveats[0]
+
+
 def test_build_lineup_card_refuses_no_play_without_override() -> None:
     with pytest.raises(ValueError, match="not playable"):
         build_lineup_card(

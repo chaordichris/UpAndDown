@@ -335,6 +335,7 @@ class SplashContest:
     filled_entries: int | None
     max_entries: int | None
     max_entries_per_user: int | None
+    resizing_mode: str | None
     payout_ladder: tuple[SplashPayout, ...]
     scoring_rules: tuple[SplashScoringRule, ...]
     roster_rule: SplashRosterRule

@@ -81,6 +81,7 @@ class SplashRunConfig:
     sensitivity_seeds: tuple[int, ...] = (20260701, 20260708)
     sensitivity_candidate_caps: tuple[int, ...] = (250, 500)
     sensitivity_ownership_concentrations: tuple[float, ...] = (0.75, 1.0, 1.25)
+    sensitivity_resizable_field_size_fractions: tuple[float, ...] = (0.0, 0.5, 1.0)
     max_fixture_age_hours: float = 72.0
     min_depth_multiple: float = 2.0
     series: str = "rungood"
@@ -117,6 +118,9 @@ def config_from_settings(overrides: dict[str, Any] | None = None) -> SplashRunCo
         sensitivity_seeds=tuple(splash.sensitivity_seeds),
         sensitivity_candidate_caps=tuple(splash.sensitivity_candidate_caps),
         sensitivity_ownership_concentrations=tuple(splash.sensitivity_ownership_concentrations),
+        sensitivity_resizable_field_size_fractions=tuple(
+            splash.sensitivity_resizable_field_size_fractions
+        ),
         max_fixture_age_hours=splash.max_fixture_age_hours,
         min_depth_multiple=splash.min_depth_multiple,
         series=splash.series,
@@ -287,6 +291,7 @@ def _stage_preflight(ctx: StageContext) -> StageResult:
         player_pool,
         anchors,
         fixture_ages_hours,
+        contest=contest,
         max_fixture_age_hours=ctx.config.max_fixture_age_hours,
         min_depth_multiple=ctx.config.min_depth_multiple,
         acknowledged_exclusions=frozenset(ctx.config.acknowledged_exclusions),
@@ -347,6 +352,7 @@ def _stage_sensitivity(ctx: StageContext) -> StageResult:
         candidate_caps=ctx.config.sensitivity_candidate_caps,
         ownership_concentrations=ctx.config.sensitivity_ownership_concentrations,
         ownership_uncertainty_sd=0.25,
+        resizable_field_size_fractions=ctx.config.sensitivity_resizable_field_size_fractions,
         simulations=ctx.config.sensitivity_simulations,
         evaluation_batch_size=50,
         candidate_generation=ctx.config.candidate_generation,

@@ -114,6 +114,11 @@ splash:
   sensitivity_seeds: [20260701, 20260708]
   sensitivity_candidate_caps: [250, 500]
   sensitivity_ownership_concentrations: [0.75, 1.0, 1.25]
+  # Swept only for RESIZABLE contests (Splash may shrink the field/prize pool
+  # below the advertised cap if a contest locks underfilled): 0.0 = field
+  # locks at current filled_entries, 1.0 = field fills to max_entries. No
+  # effect on GUARANTEED contests. See src/fantasy/splash/contest_sizing.py.
+  sensitivity_resizable_field_size_fractions: [0.0, 0.5, 1.0]
   # Preflight integrity gate (SP-1) thresholds.
   max_fixture_age_hours: 72.0
   min_depth_multiple: 2.0
