@@ -48,8 +48,25 @@ golf-trading/
 │   ├── unit/
 │   ├── integration/
 │   └── fixtures/
-└── scripts/          # init_db.py today; paper-trading/reporting scripts planned
+└── scripts/          # Weekly workflow, paper trading, replay, review, and reporting CLIs
 ```
+
+## Weekly operation
+
+`scripts/run-week.sh` is the canonical tournament-week entry point. The normal
+sequence is:
+
+```bash
+scripts/run-week.sh picks-dry      # Fetch and price all supported markets
+# Review the generated artifacts before writing candidates
+scripts/run-week.sh picks-persist
+scripts/run-week.sh tickets
+scripts/run-week.sh console        # Manual placement, settlement, CLV, attribution
+```
+
+Splash contest discovery and lineup generation are exposed through the same
+script. Parameterized weekly runs stay in the CLI; the control plane is a
+read-only artifact dashboard with a small fixed-argument action whitelist.
 
 ## Build phases
 
@@ -71,5 +88,8 @@ golf-trading/
 - [AGENTS.md](AGENTS.md) — Codex-local repo instructions
 - [Agent execution plan](docs/agent-execution-plan.md) — Current workstream backlog and handoff rules
 - [Backtest artifact runbook](docs/backtest-artifact-runbook.md) — Manual WS-7 replay, review, and phase-gate artifact chain
+- [Phase 3 proof runbook](docs/paper-trading-phase3-proof-runbook.md) — Operator workflow and evidence requirements
+- [Shadow-live runbook](docs/shadow-live-runbook.md) — Minimum-stake workflow and guardrails
+- [Splash bulletproof plan](docs/splash-bulletproof-plan.md) — DFS pod hardening sequence
 - [ADRs](docs/adr/) — Architecture decisions
 - [Shared skills](../skills/README.md) — Tool-agnostic skill source
