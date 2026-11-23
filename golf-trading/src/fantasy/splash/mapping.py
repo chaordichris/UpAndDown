@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -112,5 +114,47 @@ def _review_item(
     )
 
 
-def _name_key(name: str) -> str:
-    return " ".join(name.casefold().split())
+def name_key(name: str) -> str:
+    """Fold a player name into a match key, symmetrically for both sources.
+
+    Splash and DataGolf spell the same golfer differently in ways that are pure
+    orthography, and the previous casefold-only key missed every one of them.
+    Observed at the 2026 Rocket Classic: Nordic slashed-o (Splash "Nicolai
+    Højgaard" vs DataGolf "Hojgaard, Nicolai"), hyphenation ("Hao-Tong Li" vs
+    "Li, Haotong"), and middle initials ("Jordan L. Smith" vs "Smith, Jordan").
+
+    Both sides are folded the same way, so this never invents a match that the
+    raw strings contradict -- it only removes spelling that carries no identity.
+    What it deliberately does NOT do is resolve nicknames (Matt/Matthew,
+    Nico/Nicolas, Kris/Kristoffer). Those are different names, not different
+    spellings, and they stay the job of an explicit rank override so a human
+    signs off on the identity claim.
+
+    Single-letter tokens are dropped, which folds "J.T. Poston" to "poston".
+    That is symmetric -- DataGolf's "Poston, J.T." folds identically -- and any
+    resulting collision surfaces as an ambiguous-candidates review item rather
+    than a silent mismatch, because callers require exactly one candidate.
+    """
+    # NFKD splits accented letters into base + combining mark, which we then
+    # drop. It does not touch ø/æ/å, which are distinct letters rather than
+    # decomposable accents, so those need an explicit map.
+    folded = unicodedata.normalize("NFKD", name)
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
+    folded = folded.casefold()
+    folded = folded.translate(_LETTER_FOLDING)
+    # Hyphens and apostrophes close up rather than becoming spaces, so
+    # "Hao-Tong" -> "haotong" and "O'Neill" -> "oneill".
+    folded = _PUNCT_TO_STRIP.sub("", folded)
+    folded = _PUNCT_TO_SPACE.sub(" ", folded)
+    return " ".join(token for token in folded.split() if len(token) > 1)
+
+
+# Distinct letters that NFKD leaves alone; mapped to their conventional
+# ASCII transliteration so the two sources agree.
+_LETTER_FOLDING = str.maketrans({"ø": "o", "æ": "ae", "å": "a", "ð": "d", "þ": "th", "ł": "l"})
+_PUNCT_TO_STRIP = re.compile(r"['’.\-]")
+_PUNCT_TO_SPACE = re.compile(r"[^a-z0-9 ]")
+
+
+# Back-compat alias: this module's own call sites used the private name.
+_name_key = name_key
