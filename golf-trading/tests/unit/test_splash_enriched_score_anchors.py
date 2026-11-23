@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import pytest
+
 from scripts.build_splash_enriched_score_anchors import (
+    SIMULATION_PROBABILITY_CEILING,
     SOURCE,
     build_enriched_score_anchors,
 )
@@ -80,6 +83,9 @@ def test_build_enriched_score_anchors_uses_datagolf_decomposition_transform() ->
                 "raw_datagolf_player_name": "Griffin, Ben",
                 "decomposition_player_name": "Griffin, Ben",
                 "fantasy_projection_player_name": "Griffin, Ben",
+                "raw_make_cut": 0.8172,
+                "make_cut_source_unit": "probability",
+                "make_cut_probability_transform": "none",
                 "final_pred_sg_per_round": 1.5,
                 "baseline_pred_sg_per_round": 1.34,
                 "std_deviation_sg_per_round": 2.0,
@@ -199,5 +205,144 @@ def test_build_enriched_score_anchors_reviews_missing_optional_fantasy_projectio
             "player_name": "Ben Griffin",
             "datagolf_rank": 18,
             "status": "missing_optional_fantasy_projection",
+        }
+    ]
+
+
+def test_build_enriched_score_anchors_keeps_make_cut_inside_simulation_interval() -> None:
+    rank_rows = [
+        {"player_id": "18417", "player_name": "Scottie Scheffler", "datagolf_rank": 1},
+    ]
+    pre_tournament = {
+        "baseline": [
+            {
+                "dg_id": 18417,
+                "player_name": "Scheffler, Scottie",
+                "make_cut": 1.0,
+            }
+        ],
+    }
+    decompositions = {
+        "players": [
+            {
+                "dg_id": 18417,
+                "player_name": "Scheffler, Scottie",
+                "final_pred": 2.6,
+                "std_deviation": 1.8,
+            }
+        ],
+    }
+
+    anchors, review = build_enriched_score_anchors(
+        rank_rows,
+        pre_tournament,
+        decompositions,
+        fantasy_projections=None,
+        tournament_rounds=4,
+        cut_rounds_played=2,
+        made_cut_extra_sd=1.5,
+        cut_rounds_extra_sd=1.0,
+        missed_cut_relative_score_mean=2.0,
+        minimum_score_sd=1.0,
+    )
+
+    assert anchors[0]["make_cut_probability"] == SIMULATION_PROBABILITY_CEILING
+    assert anchors[0]["datagolf_inputs"]["raw_make_cut"] == 1.0
+    assert anchors[0]["datagolf_inputs"]["make_cut_probability_transform"] == (
+        "ceiling_applied_to_keep_simulation_probability_open_interval"
+    )
+    assert review["review_items"] == []
+
+
+def test_build_enriched_score_anchors_normalizes_make_cut_percent_values() -> None:
+    rank_rows = [
+        {"player_id": "24968", "player_name": "Ben Griffin", "datagolf_rank": 18},
+    ]
+    pre_tournament = {
+        "baseline": [
+            {
+                "dg_id": 24968,
+                "player_name": "Griffin, Ben",
+                "make_cut": 81.72,
+            }
+        ],
+    }
+    decompositions = {
+        "players": [
+            {
+                "dg_id": 24968,
+                "player_name": "Griffin, Ben",
+                "final_pred": 1.5,
+                "std_deviation": 2.0,
+            }
+        ],
+    }
+
+    anchors, review = build_enriched_score_anchors(
+        rank_rows,
+        pre_tournament,
+        decompositions,
+        fantasy_projections=None,
+        tournament_rounds=4,
+        cut_rounds_played=2,
+        made_cut_extra_sd=1.5,
+        cut_rounds_extra_sd=1.0,
+        missed_cut_relative_score_mean=2.0,
+        minimum_score_sd=1.0,
+    )
+
+    assert anchors[0]["make_cut_probability"] == pytest.approx(0.8172)
+    assert anchors[0]["datagolf_inputs"]["raw_make_cut"] == 81.72
+    assert anchors[0]["datagolf_inputs"]["make_cut_source_unit"] == "percent"
+    assert anchors[0]["datagolf_inputs"]["make_cut_probability_transform"] == (
+        "percent_to_probability"
+    )
+    assert review["review_items"] == []
+
+
+def test_build_enriched_score_anchors_reviews_invalid_make_cut_probability() -> None:
+    rank_rows = [
+        {"player_id": "24968", "player_name": "Ben Griffin", "datagolf_rank": 18},
+    ]
+    pre_tournament = {
+        "baseline": [
+            {
+                "dg_id": 24968,
+                "player_name": "Griffin, Ben",
+                "make_cut": 140.0,
+            }
+        ],
+    }
+    decompositions = {
+        "players": [
+            {
+                "dg_id": 24968,
+                "player_name": "Griffin, Ben",
+                "final_pred": 1.5,
+                "std_deviation": 2.0,
+            }
+        ],
+    }
+
+    anchors, review = build_enriched_score_anchors(
+        rank_rows,
+        pre_tournament,
+        decompositions,
+        fantasy_projections=None,
+        tournament_rounds=4,
+        cut_rounds_played=2,
+        made_cut_extra_sd=1.5,
+        cut_rounds_extra_sd=1.0,
+        missed_cut_relative_score_mean=2.0,
+        minimum_score_sd=1.0,
+    )
+
+    assert anchors == []
+    assert review["review_items"] == [
+        {
+            "player_id": "24968",
+            "player_name": "Ben Griffin",
+            "datagolf_rank": 18,
+            "status": "invalid_required_make_cut_probability",
         }
     ]
