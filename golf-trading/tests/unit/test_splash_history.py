@@ -326,6 +326,7 @@ def test_normalizer_removes_profiles_and_preserves_rank_and_money_units(capture)
     assert normalized["entries"][0]["observed_rank"] == 1
     assert normalized["entries"][0]["observed_payout_cents"] == 19_250
     assert reconcile_final_capture(normalized)["status"] == "reconciled_with_score_exceptions"
+    assert normalized["version"] == "splash-final-capture-v3"
     board["data"][0]["payoutInDollars"] = 19_250
     with pytest.raises(ValueError, match="units disagree"):
         normalize_final_capture(
@@ -338,6 +339,22 @@ def test_normalizer_removes_profiles_and_preserves_rank_and_money_units(capture)
             capture_config=capture["capture_config"],
             evidence_kind="synthetic_contract",
         )
+
+
+def test_v3_capture_preserves_public_competing_status(capture):
+    contest, board, players = raw_sources(capture)
+    players["data"][0]["playerActivities"]["competing_status"] = "WD"
+    normalized = normalize_final_capture(
+        contest=contest,
+        leaderboard=board,
+        players=players,
+        captured_at=capture["captured_at"],
+        capture_started_at=capture["capture_started_at"],
+        sources=capture["sources"],
+        capture_config=capture["capture_config"],
+        evidence_kind="synthetic_contract",
+    )
+    assert normalized["players"][0]["competing_status"] == "WD"
 
 
 def response(body):

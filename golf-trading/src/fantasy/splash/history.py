@@ -21,7 +21,7 @@ from src.fantasy.splash.models import SplashPayout, SplashScoreSettlement
 from src.fantasy.splash.parser import parse_contest_detail
 from src.storage.hashing import stable_hash
 
-CAPTURE_VERSION = "splash-final-capture-v2"
+CAPTURE_VERSION = "splash-final-capture-v3"
 RECONCILIATION_VERSION = "splash-published-settlement-v2"
 ALLOCATION_RULE = "equal-tie-share-floor-cents-v1"
 
@@ -268,6 +268,7 @@ def normalize_final_capture(
             "tier_id": row["tierId"],
             "score": row["score"],
             "pick_count": row["picksCount"],
+            "competing_status": row["playerActivities"].get("competing_status"),
             "rounds": [
                 {key: item.get(key) for key in ("round", "score", "thru")}
                 for item in row["playerActivities"]["rounds"]
@@ -302,7 +303,8 @@ def _verify_capture(capture: dict[str, Any]) -> None:
         key: value for key, value in capture.items() if key not in {"artifact_hash", "inputs_hash"}
     }
     if (
-        capture.get("version") not in {CAPTURE_VERSION, "splash-final-capture-v1"}
+        capture.get("version")
+        not in {CAPTURE_VERSION, "splash-final-capture-v1", "splash-final-capture-v2"}
         or stable_hash(base) != capture.get("inputs_hash")
         or stable_hash({**base, "inputs_hash": capture["inputs_hash"]})
         != capture.get("artifact_hash")
@@ -401,7 +403,7 @@ def reconcile_final_capture(capture: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("golfer scores must be finite")
         if player["rounds"] is None:
             if (
-                capture["version"] != CAPTURE_VERSION
+                capture["version"] not in {CAPTURE_VERSION, "splash-final-capture-v2"}
                 or player["pick_count"] != 0
                 or player["player_id"] in picked_ids
             ):

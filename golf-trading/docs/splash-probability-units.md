@@ -51,3 +51,6 @@ or original reports valid, and two events cannot establish an edge.
 
 Initial calibration reports with zero name matches or mis-scaled probabilities
 are also preserved. The valid unit-v2 calibration report supersedes those diagnostics.
+
+The [cut-calibration guide](splash-cut-calibration.md) describes the scored subsets
+and explicit exclusions.
