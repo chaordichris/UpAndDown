@@ -336,6 +336,12 @@ Reading local dependency contents restored execution without changing tests.
 
 ### Repaired development replay (2026-12-14)
 
+**Superseded input contract:** the run below used v1 admissions, which divided
+already-fractional DataGolf probabilities by 100. Current code rejects that
+decision version, including development replay. Preserve these artifacts as
+engineering history; see the [probability-unit correction](splash-probability-units.md)
+for corrected admissions and the explicitly after-inspection reassessment.
+
 Implemented capture schema `splash-final-capture-v2` and reconciliation contract
 `splash-published-settlement-v2`. Existing v1 captures still verify and replay.
 The research allocation rule `equal-tie-share-floor-cents-v1` pools prizes for

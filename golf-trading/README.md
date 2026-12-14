@@ -2,6 +2,10 @@
 
 A systematic golf betting framework for PGA Tour pre-tournament markets.
 
+Research admission uses probability contract v2: DataGolf `percent`-format
+payloads already contain [0,1] probabilities. Do not reuse v1 campaign inputs;
+see the [unit correction](docs/splash-probability-units.md).
+
 **Status:** Phase 2 baseline complete; Phase 3 evidence collection underway
 **Philosophy:** Survival first. DataGolf as pricing anchor. Manual execution with auditable provenance.
 

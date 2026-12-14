@@ -270,6 +270,10 @@ def _verify_campaign_inputs(campaign: dict[str, Any]) -> None:
     aware_timestamp(campaign["frozen_at"])
     for case in campaign["cases"]:
         verify_artifact(case["decision"])
+        if case["decision"]["version"] != DECISION_VERSION:
+            raise ValueError(
+                "obsolete decision probability contract; re-admit inputs before a new development experiment"
+            )
         verify_source_files(case["decision"]["sources"])
         lineups = mean_baseline_lineups(case["decision"], config)
         expected = {
