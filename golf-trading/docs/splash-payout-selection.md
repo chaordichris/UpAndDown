@@ -74,6 +74,11 @@ record, not independent timestamp attestation or an as-traded lineup plan.
 
 ## Coverage findings and next gates
 
+[Frozen opponent-field stress](splash-opponent-stress.md) now evaluates these
+same policies across declared ownership/duplication assumptions without
+reselection. [Observed cut diagnostics](splash-cut-calibration.md) describe the
+DataGolf anchor on inspected events; the joint model is not yet calibrated.
+
 The inspected pre-lock archives contain more DataGolf rows than priced candidates:
 
 | Development event | Vendor forecast/decomposition rows | Admitted priced candidates | Published final golfer records |

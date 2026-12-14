@@ -5,6 +5,7 @@
   "decision_at": "2026-01-01T12:00:00Z",
   "lock_at": "2026-01-02T12:00:00Z",
   "expected_field_ids": ["a", "b", "c", "d"],
+  "opponent_rank_priors": {"a": 1, "b": 2, "c": 3, "d": 4},
   "scoring_rules": {"tournament_rounds": 4, "cut_rounds": 2, "cut_top_n": 2, "missed_round_penalty": 8, "round_mean_relative_to_par": [0, 0, 0, 0]},
   "anchors": [
     {"player_id": "a", "sg_per_round": 1.5, "sd_per_round": 3, "make_cut_probability": 0.8},

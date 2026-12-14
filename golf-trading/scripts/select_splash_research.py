@@ -13,6 +13,11 @@ from src.fantasy.splash.decision_evidence import seal_artifact
 from src.fantasy.splash.joint_model import JointGolferAnchor, JointScoreConfig, simulate_joint_prior
 from src.fantasy.splash.lineup_simulator import lineup_from_players
 from src.fantasy.splash.models import SplashLineup, SplashPayout
+from src.fantasy.splash.opponent_stress import (
+    OpponentStressScenario,
+    evaluate_opponent_stress,
+    freeze_opponent_stress,
+)
 from src.fantasy.splash.research_selector import (
     ResearchContest,
     ResearchSelectionConfig,
@@ -95,6 +100,14 @@ def main() -> None:
             config=config,
             evaluation_seed=evaluation_seed,
         )
+        stress_settings = settings.research_opponents
+        stress_freeze = freeze_opponent_stress(
+            plan,
+            rank_by_player=fixture["opponent_rank_priors"],
+            scenarios=tuple(OpponentStressScenario(**row) for row in stress_settings["scenarios"]),
+            max_scenarios=stress_settings["max_scenarios"],
+            max_field_size=stress_settings["max_field_size"],
+        )
         args.output_root.mkdir(parents=True)
 
         def write(name: str, data: dict[str, Any]) -> None:
@@ -104,6 +117,7 @@ def main() -> None:
 
         write("selection-draws.json", selection)
         write("frozen-selection.json", plan)
+        write("opponent-stress-freeze.json", stress_freeze)
         root = Path(__file__).resolve().parents[1]
         code = [
             Path(__file__),
@@ -119,6 +133,7 @@ def main() -> None:
                     "source_evidence_kind": fixture["evidence_kind"],
                     "python_version": sys.version.split()[0],
                     "plan_hash": plan["artifact_hash"],
+                    "opponent_freeze_hash": stress_freeze["artifact_hash"],
                     "selection_hash": selection["artifact_hash"],
                     "code": [
                         {
@@ -135,6 +150,9 @@ def main() -> None:
         report = evaluate_research_selection(plan, evaluation)
         write("evaluation-draws.json", evaluation)
         write("evaluation.json", report)
+        write(
+            "opponent-stress-evaluation.json", evaluate_opponent_stress(stress_freeze, evaluation)
+        )
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     print(
