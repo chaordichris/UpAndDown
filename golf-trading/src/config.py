@@ -147,6 +147,13 @@ class SplashConfig:
     def __init__(self, d: dict[str, Any]) -> None:
         self.artifact_dir: str = d.get("artifact_dir", "artifacts/splash-week")
         self.api_base_url: str = d["api_base_url"]
+        self.leaderboards_api_base_url: str = d.get(
+            "leaderboards_api_base_url", "https://api.splashsports.com/leaderboards-service/api"
+        )
+        self.history_page_size: int = d.get("history_page_size", 100)
+        self.history_max_pages: int = d.get("history_max_pages", 20)
+        self.history_timeout_seconds: float = d.get("history_timeout_seconds", 15.0)
+        self.research_backtest: dict[str, Any] = d.get("research_backtest", {})
         self.datagolf_base_url: str = d["datagolf_base_url"]
         self.tiers: tuple[int, ...] = tuple(d.get("tiers", [1, 2, 3, 4, 5, 6]))
         self.player_pool_limit: int = d.get("player_pool_limit", 50)
