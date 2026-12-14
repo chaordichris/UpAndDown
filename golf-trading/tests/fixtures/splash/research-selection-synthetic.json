@@ -1,0 +1,39 @@
+{
+  "evidence_kind": "synthetic",
+  "event_id": "synthetic-four-golfer-tournament",
+  "forecast_available_at": "2026-01-01T10:00:00Z",
+  "decision_at": "2026-01-01T12:00:00Z",
+  "lock_at": "2026-01-02T12:00:00Z",
+  "expected_field_ids": ["a", "b", "c", "d"],
+  "scoring_rules": {"tournament_rounds": 4, "cut_rounds": 2, "cut_top_n": 2, "missed_round_penalty": 8, "round_mean_relative_to_par": [0, 0, 0, 0]},
+  "anchors": [
+    {"player_id": "a", "sg_per_round": 1.5, "sd_per_round": 3, "make_cut_probability": 0.8},
+    {"player_id": "b", "sg_per_round": 0.5, "sd_per_round": 3, "make_cut_probability": 0.6},
+    {"player_id": "c", "sg_per_round": -0.5, "sd_per_round": 3, "make_cut_probability": 0.4},
+    {"player_id": "d", "sg_per_round": -1.5, "sd_per_round": 3, "make_cut_probability": 0.2}
+  ],
+  "contest": {
+    "contest_id": "synthetic-contest", "entry_fee_cents": 100, "max_entries_per_user": 2,
+    "player_tiers": {"a": 1, "b": 1, "c": 2, "d": 2},
+    "tier_requirements": {"1": 1, "2": 1}, "drop_worst_count": 0,
+    "payout_ladder": [
+      {"start_rank": 1, "end_rank": 1, "amount_cents": 300},
+      {"start_rank": 2, "end_rank": 2, "amount_cents": 200},
+      {"start_rank": 3, "end_rank": 3, "amount_cents": 100}
+    ],
+    "public_field": [
+      {"lineup_id": "public-1", "player_ids": ["b", "d"]},
+      {"lineup_id": "public-2", "player_ids": ["b", "d"]},
+      {"lineup_id": "public-3", "player_ids": ["b", "d"]},
+      {"lineup_id": "public-4", "player_ids": ["b", "c"]},
+      {"lineup_id": "public-5", "player_ids": ["a", "d"]},
+      {"lineup_id": "public-6", "player_ids": ["a", "c"]}
+    ]
+  },
+  "candidates": [
+    {"lineup_id": "ac", "player_ids": ["a", "c"]},
+    {"lineup_id": "ad", "player_ids": ["a", "d"]},
+    {"lineup_id": "bc", "player_ids": ["b", "c"]},
+    {"lineup_id": "bd", "player_ids": ["b", "d"]}
+  ]
+}

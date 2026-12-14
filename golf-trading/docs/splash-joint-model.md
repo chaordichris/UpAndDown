@@ -46,10 +46,13 @@ timing rejection and invalid assumptions. This validates the contract, not the
 predictive distribution. Normal rounded scores omit withdrawals, wave/course
 assignment effects and special cut rules.
 
+The [payout-aware research selector](splash-payout-selection.md) now connects
+these draws to a bounded candidate pool and fixed assumed opponent field,
+freezes attack/hedge/cash policies, and scores them on independent draws.
+
 Next, obtain full-field pre-lock snapshots and untouched evaluation weeks.
 Calibrate the cut/score distributions and stress-test skill/form assumptions
-against strictly earlier outcomes. Connect the retained joint draws to a fixed
-opponent field and payout-aware attack/hedge selector using separate selection
-and evaluation random streams. Measure incremental recovery versus cash and
+against strictly earlier outcomes. Broaden opponent-field uncertainty and
+measure incremental recovery versus cash and
 robustness across parameter worlds before proposing a portfolio policy. The
 old Open/Wyndham results remain development-only and cannot validate it.

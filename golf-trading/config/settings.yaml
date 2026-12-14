@@ -124,6 +124,22 @@ splash:
     seed: 20261214
     prior_skill_sd: 0.25
     form_variance_fraction: 0.25
+  # Bounded, offline selection/evaluation experiment; no live entry recommendation.
+  research_selection:
+    selection_seed: 20261215
+    evaluation_seed: 20261216
+    max_entries: 2
+    max_candidates: 12
+    max_portfolios: 100
+    replacement_seed: 0
+    target_profit_cents: 100
+    min_expected_profit_cents: 0
+    tail_probability: 0.10
+    max_tail_loss_cents: 200
+    attack_loss_threshold_cents: 100
+    min_conditional_recovery_cents: 1
+    max_expected_hedge_cost_cents: 20
+    max_target_probability_cost: 0.05
   # DataGolf feeds base (enrichment stage).
   datagolf_base_url: https://feeds.datagolf.com
   # Player tiers to capture and roster.

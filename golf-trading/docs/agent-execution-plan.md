@@ -401,10 +401,21 @@ The synthetic smoke and 16 tests exercise parameter/tournament separation,
 full-field admission and timing. Experiment controls are `splash.research_joint`.
 See [joint model contract](splash-joint-model.md). No calibration data were fitted.
 
+Next slice completed: `research_selector.py` searches a bounded lineup pool by
+net-target probability, recomputes joint payouts and requires a paid hedge to
+beat attack plus cash on conditional recovery and tail loss within declared
+cost limits. `select_splash_research.py` freezes the choices before independent
+evaluation draws and reports failures without reselection. The synthetic smoke
+and 20 focused contracts cover this path; see [payout selection](splash-payout-selection.md).
+Controls are under `splash.research_selection`; live selection remains unchanged.
+Archive inspection found full DataGolf row sets (Open 156, Wyndham 147) beyond
+the priced pools, but complete field/scoring inputs still need provenance review.
+
 All inspected slates are now configured development-only; a fresh campaign
 freeze correctly fails on the existing archive for insufficient untouched weeks.
 Next: broaden independently timestamped full-field coverage or start prospective
-shadow capture, calibrate this contract, then implement frozen Bayesian attack/hedge challengers
+shadow capture, calibrate this contract, and broaden opponent/candidate sensitivity
+before historical testing of frozen Bayesian attack/hedge challengers
 with calibration and week-level uncertainty. Reconciled allocations are
 not verified cash disbursements or a strategy profitability claim. Retrospective
 policy freezes precede test evaluation; as-traded claims additionally require
