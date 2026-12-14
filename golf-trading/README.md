@@ -50,6 +50,10 @@ field-wide cut. It is an offline prior-predictive contract; calibration and
 historical validation remain ahead. The [payout-aware research workflow](docs/splash-payout-selection.md)
 now freezes attack/hedge/cash policies before independent model evaluation.
 
+Research now includes [observed cut-calibration diagnostics](docs/splash-cut-calibration.md)
+and [frozen opponent-field stress](docs/splash-opponent-stress.md). Calibration
+is descriptive development evidence; the joint model remains uncalibrated.
+
 ## Project structure
 
 ```

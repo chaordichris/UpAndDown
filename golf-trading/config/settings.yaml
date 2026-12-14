@@ -144,6 +144,17 @@ splash:
     bin_edges: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
     minimum_classified_fraction: 0.90
     reference_probability: 0.5
+  research_opponents:
+    max_scenarios: 6
+    max_field_size: 2000
+    # Two field draws per model; models with different noise consume RNG differently.
+    scenarios:
+      - {name: diffuse_1, seed: 20261217, rank_weight: 1.0, concentration: 0.5, uncertainty_sd: 0.0}
+      - {name: diffuse_2, seed: 20261218, rank_weight: 1.0, concentration: 0.5, uncertainty_sd: 0.0}
+      - {name: rank_chalk_1, seed: 20261217, rank_weight: 1.0, concentration: 2.0, uncertainty_sd: 0.0}
+      - {name: rank_chalk_2, seed: 20261218, rank_weight: 1.0, concentration: 2.0, uncertainty_sd: 0.0}
+      - {name: uncertain_chalk_1, seed: 20261217, rank_weight: 1.0, concentration: 1.0, uncertainty_sd: 0.75}
+      - {name: uncertain_chalk_2, seed: 20261218, rank_weight: 1.0, concentration: 1.0, uncertainty_sd: 0.75}
   # DataGolf feeds base (enrichment stage).
   datagolf_base_url: https://feeds.datagolf.com
   # Player tiers to capture and roster.

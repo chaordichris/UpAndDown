@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from statistics import fmean
 from typing import Any
 
@@ -338,7 +338,12 @@ def freeze_research_selection(
     )
 
 
-def evaluate_research_selection(plan: dict[str, Any], evaluation: dict[str, Any]) -> dict[str, Any]:
+def evaluate_research_selection(
+    plan: dict[str, Any],
+    evaluation: dict[str, Any],
+    *,
+    stress_public_field: tuple[SplashLineup, ...] | None = None,
+) -> dict[str, Any]:
     """Score frozen policies once on independent draws, with no reselection."""
     verify_artifact(plan)
     if plan["version"] != SELECTOR_VERSION:
@@ -359,6 +364,11 @@ def evaluate_research_selection(plan: dict[str, Any], evaluation: dict[str, Any]
             "tier_requirements": {int(k): v for k, v in data["tier_requirements"].items()},
         }
     )
+    original_field_hash = stable_hash(contest.public_field)
+    if stress_public_field is not None:
+        if len(stress_public_field) != len(contest.public_field):
+            raise ValueError("opponent field stress must preserve fixed field size")
+        contest = replace(contest, public_field=stress_public_field)
     candidates = tuple(SplashLineup(**row) for row in plan["candidates"])
     cfg = ResearchSelectionConfig(**plan["config"])
     _validate(contest, candidates, cfg)
@@ -416,6 +426,9 @@ def evaluate_research_selection(plan: dict[str, Any], evaluation: dict[str, Any]
             "evidence_kind": "conditional_simulation",
             "plan_hash": plan["artifact_hash"],
             "evaluation_hash": evaluation["artifact_hash"],
+            "opponent_field_stress": stress_public_field is not None,
+            "original_field_hash": original_field_hash,
+            "evaluated_field_hash": stable_hash(contest.public_field),
             "policies": reports,
             "evaluation_hedge_diagnostics": _hedge_diagnostics(
                 base, reports["attack_hedge_or_cash"], cfg

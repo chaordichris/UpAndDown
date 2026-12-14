@@ -432,6 +432,21 @@ actual pre-lock plans. Coordinate with SP-3 results collection and
 SP-4 risk hardening. Production optimizer defaults, STAB-1 ordering, and
 capital gates remain unchanged.
 
+**Observed diagnostics and field stress completed (2026-12-14):** final capture
+v3 retains explicit competing statuses while v1/v2 settlement replay remains
+supported. `calibrate_splash.py` scores uniquely matched, classified DataGolf
+make-cut forecasts with coverage gates and no fitted adjustment. Open: 143/156,
+Brier 0.214009; Wyndham: 134/147, Brier 0.230052. WD/DQ and identity exclusions
+remain explicit. See [cut diagnostics](splash-cut-calibration.md).
+`opponent_stress.py` freezes six rank/weight scenarios before evaluation and
+stresses the original policies on shared golf draws with fixed field slots;
+there is no reselection or ownership data fitted. See
+[opponent stress](splash-opponent-stress.md). Full branch: 752 tests passed,
+focused Ruff/format/diff checks passed. New knobs are `research_calibration` and
+`research_opponents` under `splash`. Next: reconcile complete pre-lock field and
+course/cut inputs, improve identity coverage, and fit/test ownership and joint
+score calibration using strictly earlier events and untouched evaluation weeks.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
