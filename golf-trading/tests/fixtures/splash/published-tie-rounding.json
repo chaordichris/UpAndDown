@@ -1,0 +1,10 @@
+{
+  "evidence_kind": "observed_public_subset",
+  "contest_id": "39deaa93-18b8-4d39-bb94-4a2f93406db6",
+  "source_capture_hash": "d8f64765c612c57f9d9244ae8407f7a134f96dcc6cb3598780aac067669c5ec5",
+  "scope": "Two tied allocation groups only; not a complete historical contest",
+  "groups": [
+    {"tie_count": 7, "occupied_prizes_cents": 400320, "published_share_cents": 57188, "unallocated_cents": 4},
+    {"tie_count": 7, "occupied_prizes_cents": 310248, "published_share_cents": 44321, "unallocated_cents": 1}
+  ]
+}

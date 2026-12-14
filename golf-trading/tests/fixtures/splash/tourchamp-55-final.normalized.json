@@ -1,0 +1,1815 @@
+{
+  "artifact_hash": "7d58a66ee05b4423e374cc2691236aebca80e1e59dd946f7cd6c46452bb83b3f",
+  "artifact_type": "splash_final_capture",
+  "capture_config": {
+    "api_base_url": "https://api.splashsports.com/contests-service/api",
+    "leaderboards_api_base_url": "https://api.splashsports.com/leaderboards-service/api",
+    "max_pages": 20,
+    "page_size": 100,
+    "timeout_seconds": 15.0
+  },
+  "capture_started_at": "2026-12-14T02:20:33.474363+00:00",
+  "captured_at": "2026-12-14T02:20:34.267129+00:00",
+  "contest": {
+    "contest_type": "player_tier",
+    "end_date": "2026-08-30T23:48:18.798Z",
+    "entries": {
+      "filled": 55,
+      "is_unlimited_entries": false,
+      "max": 1000,
+      "max_per_user": 30
+    },
+    "entry_fee": 2000,
+    "entry_fee_in_dollars": 20,
+    "id": "be8ab52a-9f7f-4042-9bd4-e05f3b60a8dd",
+    "is_private": false,
+    "name": "TOUR Championship - $20 PGA Tiers",
+    "payout_schedule": [
+      {
+        "label": "1st",
+        "order": 0,
+        "value": "$529.39"
+      },
+      {
+        "label": "2nd",
+        "order": 1,
+        "value": "$192.50"
+      },
+      {
+        "label": "3rd",
+        "order": 2,
+        "value": "$120.31"
+      },
+      {
+        "label": "4th",
+        "order": 3,
+        "value": "$72.18"
+      },
+      {
+        "label": "5th",
+        "order": 4,
+        "value": "$48.12"
+      }
+    ],
+    "prize_pool": 96250,
+    "prize_pool_in_dollars": 962.5,
+    "resizing_mode": "RESIZABLE",
+    "roster_requirements": "Entrants will be required to select 1 golfer from each of the 6 tiers to fill their roster.",
+    "rules": "-1 fantasy points for each stroke under par\n0 fantasy points for a par\n1 fantasy point for each stroke over par\n8 fantasy points for missed or incomplete rounds",
+    "settings": {
+      "entryLives": 1,
+      "expectedPicksCount": 6,
+      "scoreType": "golf_score",
+      "slateLabel": "Tournament"
+    },
+    "slates": [
+      {
+        "end_date": "2026-08-27T15:00:00.000Z",
+        "id": "7a442792-a354-4a57-8dab-3e28fb0c7ba9",
+        "name": "Tour Championship",
+        "round_numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "start_date": "2026-08-27T15:00:00.000Z",
+        "status": "SETTLED"
+      }
+    ],
+    "start_date": "2026-08-27T15:00:00.000Z",
+    "status": "FINALIZED",
+    "tier_rules_settings": {
+      "metricName": "datagolf_rank",
+      "numberOfTiers": 6,
+      "numberPerTier": 1
+    }
+  },
+  "entries": [
+    {
+      "entry_id": "1c7c0523143f97614226c06c7f87ef464d4fe4ce47442c774a8831ec36fb2b76",
+      "observed_payout_cents": 19250,
+      "observed_rank": 1,
+      "observed_score": -64,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "81be8d9454731d99c144036eb96ad1bb8cafeca99e27763582d947e8258d8734",
+      "observed_payout_cents": 19250,
+      "observed_rank": 1,
+      "observed_score": -64,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "c02b21abf430e353acf643c755d384f03130c0f510802927dcc3957256684b64",
+      "observed_payout_cents": 19250,
+      "observed_rank": 1,
+      "observed_score": -64,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "8d377a4c-7efc-4c72-b423-adc264284a9d"
+      ]
+    },
+    {
+      "entry_id": "e8387595512d465cab40a8def79d477508542a4ed4808364655368658015a208",
+      "observed_payout_cents": 19250,
+      "observed_rank": 1,
+      "observed_score": -64,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "807715bd-6d2d-4442-87ba-ad4c16c3dbad",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "2997ab58f570f4cfcf771f0315872423b116495f93615caaecf96c7f80a71770",
+      "observed_payout_cents": 19250,
+      "observed_rank": 1,
+      "observed_score": -64,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "8d377a4c-7efc-4c72-b423-adc264284a9d"
+      ]
+    },
+    {
+      "entry_id": "54766f551e1ea4799d9c774fe17179a2334a9e41386e5bafeb92ce1c62b20460",
+      "observed_payout_cents": 0,
+      "observed_rank": 6,
+      "observed_score": -63,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "8d377a4c-7efc-4c72-b423-adc264284a9d"
+      ]
+    },
+    {
+      "entry_id": "d0a4d5cadeb80f84b3d549ee890d3a6dc2fb4c2c48a05fb4c7c259c0503d4e55",
+      "observed_payout_cents": 0,
+      "observed_rank": 7,
+      "observed_score": -62,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "4aaca374ef358adc6598d843a9e69a11d1b83c9d8a262e8b631870075103d670",
+      "observed_payout_cents": 0,
+      "observed_rank": 8,
+      "observed_score": -61,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "04e5bd948945d897747782078b72c416d8181b2ff639ee9cc92f2e039ef5ca1e",
+      "observed_payout_cents": 0,
+      "observed_rank": 8,
+      "observed_score": -61,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "800082672037ba7efaf79e5d1b96259851517474582775cb37acefc33e0c102c",
+      "observed_payout_cents": 0,
+      "observed_rank": 10,
+      "observed_score": -57,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "e492cf216c65dff3473e8bb6ac35c5dac6a1208aa4270e1db9093d3f590ce6b4",
+      "observed_payout_cents": 0,
+      "observed_rank": 10,
+      "observed_score": -57,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "1d42d65e996b26d2678327e52783afe0a6017bc15a04eb0098fa8b39425e0c6a",
+      "observed_payout_cents": 0,
+      "observed_rank": 12,
+      "observed_score": -56,
+      "observed_tie": true,
+      "player_ids": [
+        "fc7d2747-ce45-4a45-9e79-82773adf73e2",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "2d5cae5279e639d6ba49281001d1d610558089d4443ad3fb14d80f3e2f6e4cde",
+      "observed_payout_cents": 0,
+      "observed_rank": 12,
+      "observed_score": -56,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "f5e781d9-cb9d-414b-a1de-3c06466e18d4"
+      ]
+    },
+    {
+      "entry_id": "9dede6a1b4917266d6081e07b2d2b17895e365bf9907a5ab9806d5bef39f321f",
+      "observed_payout_cents": 0,
+      "observed_rank": 12,
+      "observed_score": -56,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "f8e05e09010e1a5969db370f5c897988d4a630ea94553998caaa63265c72cf48",
+      "observed_payout_cents": 0,
+      "observed_rank": 15,
+      "observed_score": -54,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "eb624717d0573d39604cf64d5bd205545de13e437702bc22792e29a04e988320",
+      "observed_payout_cents": 0,
+      "observed_rank": 15,
+      "observed_score": -54,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+        "f5e781d9-cb9d-414b-a1de-3c06466e18d4"
+      ]
+    },
+    {
+      "entry_id": "74662b07759c4b3704c868cf288cfa4f2e243cc3a655a1a064007562f5cd97b9",
+      "observed_payout_cents": 0,
+      "observed_rank": 15,
+      "observed_score": -54,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+        "f5e781d9-cb9d-414b-a1de-3c06466e18d4"
+      ]
+    },
+    {
+      "entry_id": "419f31f9a9d57988bbf6bd614e367e328981ee987bfefa5d6b32828067a82dfe",
+      "observed_payout_cents": 0,
+      "observed_rank": 18,
+      "observed_score": -53,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "807715bd-6d2d-4442-87ba-ad4c16c3dbad",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "f5e781d9-cb9d-414b-a1de-3c06466e18d4"
+      ]
+    },
+    {
+      "entry_id": "420dd6afb2f5901557dac5f05209a6270949813d41f02726419a0f0c4af1c7ba",
+      "observed_payout_cents": 0,
+      "observed_rank": 18,
+      "observed_score": -53,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "9dda6648e03544e6b0c4119fb2e4952fae55737fcd55dd079c649588326e453e",
+      "observed_payout_cents": 0,
+      "observed_rank": 18,
+      "observed_score": -53,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "9b54ef9800d09a144912a26882cac223d915637f704190e6965b38c48d45a107",
+      "observed_payout_cents": 0,
+      "observed_rank": 21,
+      "observed_score": -52,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "b93ab5ac789b2b8db4d6256575843d067ba6d13e9e669991c5b261a6c9aa3db1",
+      "observed_payout_cents": 0,
+      "observed_rank": 22,
+      "observed_score": -51,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "0294ccbafa261cec4b07289a04a301d4798a8f14c557ac119aee6af40d085873",
+      "observed_payout_cents": 0,
+      "observed_rank": 22,
+      "observed_score": -51,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "b18e5b9f5e266114ee4583fddb252fef65a6bcb71895a92dd0eea85b9f633a51",
+      "observed_payout_cents": 0,
+      "observed_rank": 24,
+      "observed_score": -50,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "8d377a4c-7efc-4c72-b423-adc264284a9d"
+      ]
+    },
+    {
+      "entry_id": "b98e68659f273a5e4ba6869b921861229c378c2ef4cc801523950d8b50eaccf5",
+      "observed_payout_cents": 0,
+      "observed_rank": 24,
+      "observed_score": -50,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "7a55ecc9520a053e34598c3749ccb9913e3942e99bf16207ed3967387bf15183",
+      "observed_payout_cents": 0,
+      "observed_rank": 26,
+      "observed_score": -49,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "55d321d2d1d1771a059e6c19904e931fe82cf1cd05c3784839f4b1d1429e1cc7",
+      "observed_payout_cents": 0,
+      "observed_rank": 27,
+      "observed_score": -48,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "8d377a4c-7efc-4c72-b423-adc264284a9d"
+      ]
+    },
+    {
+      "entry_id": "bac3a304494c127279d297b7768dd17f299e62fbb25f9feaea0faeb6364abddf",
+      "observed_payout_cents": 0,
+      "observed_rank": 27,
+      "observed_score": -48,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "2f2d80099b7e7c0d49026f640601171b597c36c0a80785b3005c62e93fd9ae67",
+      "observed_payout_cents": 0,
+      "observed_rank": 27,
+      "observed_score": -48,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "c43ea7de15d9b67c80dc313ae1da00529f5ceff8268b23fd7eccefa5a022dd13",
+      "observed_payout_cents": 0,
+      "observed_rank": 27,
+      "observed_score": -48,
+      "observed_tie": true,
+      "player_ids": [
+        "fc7d2747-ce45-4a45-9e79-82773adf73e2",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "f751ab3b-df3f-4622-901c-962a554d430f",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "dd7b6d4bd2103c2124f51119eeee4eb3f0ff2e62a9d5978d38e59d8b6a63393f",
+      "observed_payout_cents": 0,
+      "observed_rank": 31,
+      "observed_score": -47,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "00f3c02d3aa4f0916f0fcba2067751a48d14b8ec710603868e73dddb89cedc16",
+      "observed_payout_cents": 0,
+      "observed_rank": 31,
+      "observed_score": -47,
+      "observed_tie": true,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "faf4e1592572e2eb82bd5fc7cbb540baf7608cef47ca2a6a7a95118170a98648",
+      "observed_payout_cents": 0,
+      "observed_rank": 31,
+      "observed_score": -47,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "24f40c1a778be93c5903381490cb6b277b19381e89867e6b53c030ff0ab3d7c2",
+      "observed_payout_cents": 0,
+      "observed_rank": 34,
+      "observed_score": -44,
+      "observed_tie": true,
+      "player_ids": [
+        "90850d3a-eb65-42ff-b65c-d4ef49b67f82",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "807715bd-6d2d-4442-87ba-ad4c16c3dbad",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "a345423807fc8a8ad5cee01475bba2de9878cf48ae32b9183e1e99c1a4bf6095",
+      "observed_payout_cents": 0,
+      "observed_rank": 34,
+      "observed_score": -44,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "864adf9046f8e5ec8a996f0411e8895393144d01ac55ac951a15cfdafe12c9a3",
+      "observed_payout_cents": 0,
+      "observed_rank": 34,
+      "observed_score": -44,
+      "observed_tie": true,
+      "player_ids": [
+        "fc7d2747-ce45-4a45-9e79-82773adf73e2",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "807715bd-6d2d-4442-87ba-ad4c16c3dbad",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "6884bcc067c858bae7786a1144cd3968c3eccea99d3810a9c034a51de08d440a",
+      "observed_payout_cents": 0,
+      "observed_rank": 34,
+      "observed_score": -44,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "cb657f28215fc5bdf5277b6ef20400552b703a638bf23f779163957d97b3d463",
+      "observed_payout_cents": 0,
+      "observed_rank": 38,
+      "observed_score": -43,
+      "observed_tie": false,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "23e6f685-0de5-4f72-bc94-0ea570796baa",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "38edee06c6427336cda879465fbf073403c6e4f04be9d20a2937d9ff7de37728",
+      "observed_payout_cents": 0,
+      "observed_rank": 39,
+      "observed_score": -40,
+      "observed_tie": false,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "f5e781d9-cb9d-414b-a1de-3c06466e18d4"
+      ]
+    },
+    {
+      "entry_id": "54531c71064863a1847d1b5fad99d93f831ea61734ef3faf6b69d5504381d74f",
+      "observed_payout_cents": 0,
+      "observed_rank": 40,
+      "observed_score": -34,
+      "observed_tie": false,
+      "player_ids": [
+        "47ce8c37-9a7b-42ec-bf9d-0ff29043bc6f",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+        "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "8fc8445ffaf00c5869705d07e8dcb31b6a36ae7217bdb3b3d285cb379e2d6024",
+      "observed_payout_cents": 0,
+      "observed_rank": 41,
+      "observed_score": -31,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "72b8e687a95fa51e8eddd3a6dabcae1a9581f01a9c0839cb3d298c05eae21cb6",
+      "observed_payout_cents": 0,
+      "observed_rank": 42,
+      "observed_score": -20,
+      "observed_tie": false,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "23055c4acac75bdbb11f4085ec7a36e61e5de439dd0a38baea80e97dc6698d9a",
+      "observed_payout_cents": 0,
+      "observed_rank": 43,
+      "observed_score": -16,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "42eac4c4be18019f8909b2b4009b7dce1e6baf25103583743f5384ea29987708",
+      "observed_payout_cents": 0,
+      "observed_rank": 43,
+      "observed_score": -16,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "8b81f9d36c2d62f1be8fddbee663091f57e11e0705925778fcdf5649ba3ed213",
+      "observed_payout_cents": 0,
+      "observed_rank": 45,
+      "observed_score": -11,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "8a3c44ab2a4c86bc002ed5396f6bb53a110c747a891c04b96f122ad501d1f5ca",
+      "observed_payout_cents": 0,
+      "observed_rank": 45,
+      "observed_score": -11,
+      "observed_tie": true,
+      "player_ids": [
+        "fc7d2747-ce45-4a45-9e79-82773adf73e2",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "65130479697e40acdfc5d3a1589b497d5e31b96cd9b0d363618978dccb3b3a90",
+      "observed_payout_cents": 0,
+      "observed_rank": 47,
+      "observed_score": -10,
+      "observed_tie": false,
+      "player_ids": [
+        "90850d3a-eb65-42ff-b65c-d4ef49b67f82",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "68b9d31f-d644-4ef8-b74c-2311bb164fd6"
+      ]
+    },
+    {
+      "entry_id": "e5259a9f487c313d41983b0b91121ebbc008f4c8d555508da7ab8fb31597c811",
+      "observed_payout_cents": 0,
+      "observed_rank": 48,
+      "observed_score": -4,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "523ba893-f06b-49ef-95d7-eb087dca1a23",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "71190aa8e3cc613c4638d36183c57a5e77348b50334180ac7384e10bb9abb50b",
+      "observed_payout_cents": 0,
+      "observed_rank": 49,
+      "observed_score": -3,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "2c0103068d887dd6d1040042da31da2f87b72d17e2872e312da07209952087dd",
+      "observed_payout_cents": 0,
+      "observed_rank": 49,
+      "observed_score": -3,
+      "observed_tie": true,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "c6ebf7f5ac1d4c4a03ce7133b0c9c541e38bbc6a8643ce8556d69130da06303f",
+      "observed_payout_cents": 0,
+      "observed_rank": 51,
+      "observed_score": 1,
+      "observed_tie": false,
+      "player_ids": [
+        "90850d3a-eb65-42ff-b65c-d4ef49b67f82",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+        "e7b01363-3ab7-46e4-a985-4e0ddd43ce14"
+      ]
+    },
+    {
+      "entry_id": "5d918156c0bcb55571b30e1dc2142094fb5a1aa7e56d6030034246ee2a6289c8",
+      "observed_payout_cents": 0,
+      "observed_rank": 52,
+      "observed_score": 3,
+      "observed_tie": false,
+      "player_ids": [
+        "90850d3a-eb65-42ff-b65c-d4ef49b67f82",
+        "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+        "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "ee764a3463694c297f120d2559a63dbc5401eb420717322d38c88cf296eefe3e",
+      "observed_payout_cents": 0,
+      "observed_rank": 53,
+      "observed_score": 4,
+      "observed_tie": false,
+      "player_ids": [
+        "ba5a2203-9f96-4835-8a25-812d13af3168",
+        "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+        "2ec3d697-beba-4606-92d2-6ba3aa733462",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "eab2886b4514dc9948708d4144ed12a36974009e0b8336347380abd7b22ce20f",
+      "observed_payout_cents": 0,
+      "observed_rank": 54,
+      "observed_score": 7,
+      "observed_tie": false,
+      "player_ids": [
+        "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+        "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+        "1f6b492a-14ab-4692-aace-7aede9495493",
+        "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+        "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+        "5863b2c1-dd6d-473e-a3a4-25d96b843947"
+      ]
+    },
+    {
+      "entry_id": "6e52c7c740f11ba988c7ab11ec72ab1651a33bcc685dfd15278d5fb19468bae3",
+      "observed_payout_cents": 0,
+      "observed_rank": 55,
+      "observed_score": 192,
+      "observed_tie": false,
+      "player_ids": []
+    }
+  ],
+  "entry_total": 55,
+  "evidence_kind": "observed_public_snapshot",
+  "inputs_hash": "01c3cb8f9d8bbf5133f86f0d9b5cf56c51d6ffbbd7e5ad6de4d4836dd4ac2a85",
+  "player_total": 30,
+  "players": [
+    {
+      "name": "Scottie Scheffler",
+      "pick_count": 32,
+      "player_id": "081eb81d-5b2c-472a-939a-b8c16f06ef15",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -4,
+          "thru": 18
+        }
+      ],
+      "score": -16,
+      "tier_id": 1
+    },
+    {
+      "name": "Viktor Hovland",
+      "pick_count": 21,
+      "player_id": "23e6f685-0de5-4f72-bc94-0ea570796baa",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -6,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -13,
+      "tier_id": 4
+    },
+    {
+      "name": "Ryan Gerard",
+      "pick_count": 11,
+      "player_id": "3cdac0ae-820c-45e1-8c40-b8c240f6b7b4",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -12,
+      "tier_id": 4
+    },
+    {
+      "name": "Min Woo Lee",
+      "pick_count": 12,
+      "player_id": "68b9d31f-d644-4ef8-b74c-2311bb164fd6",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -8,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 6
+    },
+    {
+      "name": "Jacob Bridgeman",
+      "pick_count": 4,
+      "player_id": "807715bd-6d2d-4442-87ba-ad4c16c3dbad",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 4
+    },
+    {
+      "name": "Ludvig \u00c5berg",
+      "pick_count": 6,
+      "player_id": "8bba6328-6481-4a87-8e4b-e3a16a8288d9",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 1,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 2
+    },
+    {
+      "name": "Alex Fitzpatrick",
+      "pick_count": 5,
+      "player_id": "8d377a4c-7efc-4c72-b423-adc264284a9d",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -4,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 6
+    },
+    {
+      "name": "Russell Henley",
+      "pick_count": 11,
+      "player_id": "8e3fbd7c-6edf-4955-87ba-272f5c73a7f6",
+      "rounds": [
+        {
+          "round": 1,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 3
+    },
+    {
+      "name": "Chris Gotterup",
+      "pick_count": 16,
+      "player_id": "b8da3a9f-05c9-4555-8bc6-19293f743b8a",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -6,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 1,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 3
+    },
+    {
+      "name": "Rory McIlroy",
+      "pick_count": 13,
+      "player_id": "ba5a2203-9f96-4835-8a25-812d13af3168",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -7,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -1,
+          "thru": 18
+        }
+      ],
+      "score": -11,
+      "tier_id": 1
+    },
+    {
+      "name": "Tommy Fleetwood",
+      "pick_count": 4,
+      "player_id": "90850d3a-eb65-42ff-b65c-d4ef49b67f82",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -3,
+          "thru": 18
+        }
+      ],
+      "score": -10,
+      "tier_id": 1
+    },
+    {
+      "name": "Cameron Young",
+      "pick_count": 13,
+      "player_id": "e23ecb89-9be8-45a5-a896-c4781278dc2e",
+      "rounds": [
+        {
+          "round": 1,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -8,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 0,
+          "thru": 18
+        }
+      ],
+      "score": -10,
+      "tier_id": 3
+    },
+    {
+      "name": "Adam Scott",
+      "pick_count": 7,
+      "player_id": "f751ab3b-df3f-4622-901c-962a554d430f",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -10,
+      "tier_id": 5
+    },
+    {
+      "name": "Si Woo Kim",
+      "pick_count": 7,
+      "player_id": "2ec3d697-beba-4606-92d2-6ba3aa733462",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -1,
+          "thru": 18
+        }
+      ],
+      "score": -9,
+      "tier_id": 3
+    },
+    {
+      "name": "Xander Schauffele",
+      "pick_count": 12,
+      "player_id": "523ba893-f06b-49ef-95d7-eb087dca1a23",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 1,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -4,
+          "thru": 18
+        }
+      ],
+      "score": -9,
+      "tier_id": 2
+    },
+    {
+      "name": "Tom Kim",
+      "pick_count": 22,
+      "player_id": "a327d79a-c7e3-4d1c-8a80-2abd56405c33",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -9,
+      "tier_id": 5
+    },
+    {
+      "name": "Collin Morikawa",
+      "pick_count": 8,
+      "player_id": "dbc2356c-5518-4a53-bbd9-ad2219d4d719",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -6,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": 2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -9,
+      "tier_id": 2
+    },
+    {
+      "name": "Justin Rose",
+      "pick_count": 9,
+      "player_id": "a4c6a9e3-4e26-4b8d-9a6e-40dbbc31566c",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 1,
+          "thru": 18
+        }
+      ],
+      "score": -7,
+      "tier_id": 5
+    },
+    {
+      "name": "Akshay Bhatia",
+      "pick_count": 7,
+      "player_id": "e7b01363-3ab7-46e4-a985-4e0ddd43ce14",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -5,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": 1,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -2,
+          "thru": 18
+        }
+      ],
+      "score": -7,
+      "tier_id": 6
+    },
+    {
+      "name": "Sam Burns",
+      "pick_count": 4,
+      "player_id": "fc7d2747-ce45-4a45-9e79-82773adf73e2",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -7,
+      "tier_id": 1
+    },
+    {
+      "name": "Wyndham Clark",
+      "pick_count": 13,
+      "player_id": "0213d5c5-0999-4cd5-8d59-d3f39cd73474",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -5,
+      "tier_id": 2
+    },
+    {
+      "name": "Hideki Matsuyama",
+      "pick_count": 7,
+      "player_id": "1f6b492a-14ab-4692-aace-7aede9495493",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -1,
+          "thru": 18
+        }
+      ],
+      "score": -5,
+      "tier_id": 3
+    },
+    {
+      "name": "Patrick Cantlay",
+      "pick_count": 15,
+      "player_id": "2bb1df50-3f61-4a21-b4ea-33b5258a422b",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": -1,
+          "thru": 18
+        }
+      ],
+      "score": -5,
+      "tier_id": 2
+    },
+    {
+      "name": "Matt Fitzpatrick",
+      "pick_count": 1,
+      "player_id": "47ce8c37-9a7b-42ec-bf9d-0ff29043bc6f",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 3,
+          "thru": 18
+        }
+      ],
+      "score": -5,
+      "tier_id": 1
+    },
+    {
+      "name": "Kristoffer Reitan",
+      "pick_count": 5,
+      "player_id": "1d38c333-01bd-4a62-adc0-df1a6f93c40c",
+      "rounds": [
+        {
+          "round": 1,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -1,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 0,
+          "thru": 18
+        }
+      ],
+      "score": -3,
+      "tier_id": 5
+    },
+    {
+      "name": "Ryan Fox",
+      "pick_count": 5,
+      "player_id": "f5e781d9-cb9d-414b-a1de-3c06466e18d4",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": 0,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 4,
+          "thru": 18
+        }
+      ],
+      "score": -2,
+      "tier_id": 6
+    },
+    {
+      "name": "Alex Smalley",
+      "pick_count": 11,
+      "player_id": "aa9be9cb-95f3-4ed4-830c-20f0433189b6",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": 2,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 2,
+          "thru": 18
+        }
+      ],
+      "score": -1,
+      "tier_id": 5
+    },
+    {
+      "name": "Robert MacIntyre",
+      "pick_count": 6,
+      "player_id": "b9e8ff6a-33b8-44c2-b59d-48882ada54eb",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -3,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": 6,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": -7,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 4,
+          "thru": 18
+        }
+      ],
+      "score": 0,
+      "tier_id": 4
+    },
+    {
+      "name": "Gary Woodland",
+      "pick_count": 25,
+      "player_id": "5863b2c1-dd6d-473e-a3a4-25d96b843947",
+      "rounds": [
+        {
+          "round": 1,
+          "score": -4,
+          "thru": 18
+        },
+        {
+          "round": 2,
+          "score": -2,
+          "thru": 18
+        },
+        {
+          "round": 3,
+          "score": 1,
+          "thru": 18
+        },
+        {
+          "round": 4,
+          "score": 7,
+          "thru": 18
+        }
+      ],
+      "score": 2,
+      "tier_id": 6
+    },
+    {
+      "name": "J.J. Spaun",
+      "pick_count": 12,
+      "player_id": "390d5fd8-5ae0-4910-b4ae-bed1ecd02a4c",
+      "rounds": [
+        {
+          "round": 1,
+          "score": 4,
+          "thru": 5
+        },
+        {
+          "round": 2,
+          "score": null,
+          "thru": null
+        },
+        {
+          "round": 3,
+          "score": null,
+          "thru": null
+        },
+        {
+          "round": 4,
+          "score": null,
+          "thru": null
+        }
+      ],
+      "score": 36,
+      "tier_id": 4
+    }
+  ],
+  "redaction": "entrant profiles removed; entry IDs replaced by contest-scoped SHA-256",
+  "slate_id": "7a442792-a354-4a57-8dab-3e28fb0c7ba9",
+  "sources": [
+    {
+      "label": "contest",
+      "params": {},
+      "response_body_hash": "6776ce97ad94c97d24ac839f624263270a9b351593e0e1c99b4df2aaefa2ec63",
+      "url": "https://api.splashsports.com/contests-service/api/contests/be8ab52a-9f7f-4042-9bd4-e05f3b60a8dd"
+    },
+    {
+      "label": "leaderboard",
+      "params": {
+        "leaderboardType": "CUMULATIVE",
+        "limit": 100,
+        "offset": 0,
+        "picksSlateId": "7a442792-a354-4a57-8dab-3e28fb0c7ba9"
+      },
+      "response_body_hash": "175e78d653f922edb59b5ee009604c07312b1a956a5a34ef7a65ea2fe62f6531",
+      "url": "https://api.splashsports.com/leaderboards-service/api/contests/be8ab52a-9f7f-4042-9bd4-e05f3b60a8dd/slates/7a442792-a354-4a57-8dab-3e28fb0c7ba9"
+    },
+    {
+      "label": "players",
+      "params": {
+        "limit": 100,
+        "offset": 0
+      },
+      "response_body_hash": "1ba3f69190eae2364a6c879cd74c3def8000a09116a76528158e1e8d229bd970",
+      "url": "https://api.splashsports.com/contests-service/api/contests/be8ab52a-9f7f-4042-9bd4-e05f3b60a8dd/slates/7a442792-a354-4a57-8dab-3e28fb0c7ba9/players"
+    }
+  ],
+  "version": "splash-final-capture-v1"
+}
