@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 import httpx
 
 SPLASH_CONTESTS_BASE_URL = "https://api.splashsports.com/contests-service/api"
+SPLASH_LEADERBOARDS_BASE_URL = "https://api.splashsports.com/leaderboards-service/api"
 DEFAULT_SPLASH_HEADERS = {
     "Accept": "application/json",
     "Content-Type": "application/json",
@@ -53,10 +54,12 @@ class SplashReadOnlyClient:
         self,
         *,
         base_url: str = SPLASH_CONTESTS_BASE_URL,
+        leaderboards_base_url: str = SPLASH_LEADERBOARDS_BASE_URL,
         timeout: float = 30.0,
         headers: dict[str, str] | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
+        self._leaderboards_base_url = leaderboards_base_url.rstrip("/")
         self._timeout = timeout
         self._headers = dict(DEFAULT_SPLASH_HEADERS)
         if headers:
@@ -70,6 +73,38 @@ class SplashReadOnlyClient:
         """Fetch one public contest-detail payload."""
         _validate_path_token(contest_id, "contest_id")
         return self._get_json(f"/contests/{contest_id}", params={})
+
+    def fetch_final_players_page(
+        self, *, contest_id: str, slate_id: str, limit: int, offset: int,
+    ) -> SplashPublicFetchResult:
+        """Read the public contest-scored golfer results and ownership counts."""
+        _validate_path_token(contest_id, "contest_id")
+        _validate_path_token(slate_id, "slate_id")
+        if limit <= 0 or offset < 0:
+            raise ValueError("pagination limit must be positive and offset nonnegative")
+        return self._get_json(
+            f"/contests/{contest_id}/slates/{slate_id}/players",
+            params={"limit": limit, "offset": offset},
+        )
+
+    def fetch_final_leaderboard_page(
+        self, *, contest_id: str, slate_id: str, limit: int, offset: int,
+    ) -> SplashPublicFetchResult:
+        """Read the public standings view, including its published player picks.
+
+        picksSlateId is a query on the leaderboard GET, not the protected
+        picks-submission path. No authorization or location token is used.
+        """
+        _validate_path_token(contest_id, "contest_id")
+        _validate_path_token(slate_id, "slate_id")
+        if limit <= 0 or offset < 0:
+            raise ValueError("pagination limit must be positive and offset nonnegative")
+        return self._get_json(
+            f"/contests/{contest_id}/slates/{slate_id}",
+            params={"limit": limit, "offset": offset, "picksSlateId": slate_id,
+                    "leaderboardType": "CUMULATIVE"},
+            base_url=self._leaderboards_base_url,
+        )
 
     def search_contests(
         self,
@@ -196,9 +231,11 @@ class SplashReadOnlyClient:
         merged["offset"] = 0
         return merged
 
-    def _get_json(self, endpoint: str, *, params: dict[str, Any]) -> SplashPublicFetchResult:
+    def _get_json(
+        self, endpoint: str, *, params: dict[str, Any], base_url: str | None = None,
+    ) -> SplashPublicFetchResult:
         _assert_read_only_path("GET", endpoint)
-        url = f"{self._base_url}{endpoint}"
+        url = f"{base_url or self._base_url}{endpoint}"
         response = httpx.get(
             url,
             params=params,
@@ -312,7 +349,12 @@ def _assert_read_only_path(method: str, endpoint: str) -> None:
     contest_detail = endpoint.startswith("/contests/") and endpoint.count("/") == 2
     player_pool = endpoint.startswith("/contests/") and endpoint.endswith("/player-pool")
     contest_search = endpoint == "/contests/search"
-    if method == "GET" and (contest_detail or player_pool) and not contest_search:
+    parts = endpoint.split("/")
+    historical_view = (
+        len(parts) in {5, 6} and parts[1] == "contests" and parts[3] == "slates"
+        and all(parts[1:]) and (len(parts) == 5 or parts[5] == "players")
+    )
+    if method == "GET" and (contest_detail or player_pool or historical_view) and not contest_search:
         return
     if method == "POST" and contest_search:
         return

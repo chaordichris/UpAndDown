@@ -1,0 +1,11 @@
+{
+  "evidence_kind": "observed_public_subset",
+  "contest_id": "098f6ec3-38af-4332-a6f6-989b3e4b0c1a",
+  "source_capture_hash": "a65e72662230cbc68e9cdf1a2e355489b692eb3fa7cf37e75d52f984dd37fe69",
+  "scope": "Unpicked golfer exceptions only; scores are source-only and may not price counterfactual lineups",
+  "players": [
+    {"player_id": "759743db-c3df-4ded-8d35-9d1d83d64121", "name": "Daniel Berger", "tier_id": 5, "score": 32, "pick_count": 0, "rounds": null},
+    {"player_id": "a28ddfee-32d1-4200-96a7-86c99dceda3c", "name": "Garrick Higgo", "tier_id": 6, "score": 32, "pick_count": 0, "rounds": null},
+    {"player_id": "ef4e3bd9-f9f5-4b48-a1be-dc4d7f57a193", "name": "Taylor Moore", "tier_id": 6, "score": 32, "pick_count": 0, "rounds": null}
+  ]
+}
