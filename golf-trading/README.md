@@ -22,6 +22,11 @@ make init-db
 make test
 ```
 
+If pytest appears to stall during imports in a macOS Documents checkout, check
+for offloaded virtual-environment files before changing tests. See
+[pytest troubleshooting](docs/pytest-troubleshooting.md) for the diagnosis and
+local-file recovery commands.
+
 ## Project structure
 
 ```

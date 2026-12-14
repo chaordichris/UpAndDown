@@ -310,7 +310,7 @@ only when the evidence shows cross-module reasoning is required.
 5. Record files touched, commands run, outputs produced, and deliberately
    deferred risks using the handoff contract below.
 
-**Current evidence baseline (2026-11-22)**
+**Historical evidence baseline (2026-11-22)**
 
 - Phase 3 readiness: 1 settled tournament, 4 settled bets, 12 open approved
   tickets, 4 missing CLV records, and 4 missing attribution records.
@@ -321,6 +321,30 @@ only when the evidence shows cross-module reasoning is required.
   isolated and the complete suite exits successfully.
 - Control-plane status artifacts are stale and must be regenerated from current
   inputs before they are used operationally.
+
+**Stabilization follow-up (2026-12-13)**
+
+- Git task: `codex/project-stabilization` at `32a603c` already contained the
+  behavior-based commits. Staged/unstaged diffs and untracked-file checks were
+  empty before this follow-up; no further split or history rewrite was needed.
+- Pytest collection delay: `.venv` contained macOS `SF_DATALESS` dependency
+  files. First source reads took 0.45–0.96 seconds; repeated reads were under
+  1 ms. Reading the needed dependency files brought them local. Collection then
+  completed with 588 tests in 0.54 seconds.
+- The warm suite exposed four replay hash failures from the existing
+  `EdgeResult.vig_removed` schema addition in `5c647de`. A diagnostic process
+  excluding only that field reproduced all four old hash baselines exactly.
+  Refreshing the fixture hashes retains the provenance field and existing
+  economic assertions. See [pytest troubleshooting](pytest-troubleshooting.md)
+  for recovery and verification commands.
+- Verification: `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. .venv/bin/python -m
+  pytest tests/ -p no:cacheprovider -q --tb=short` completed with **588 passed**
+  in **3.12 seconds**, plus 491 existing SQLAlchemy `datetime.utcnow()`
+  deprecation warnings. The four affected replay tests passed independently
+  in 0.37 seconds. Task 2 is complete for this checkout.
+- Ruff triage is the next lane. Operator reconciliation, dashboard artifact
+  freshness, and the historical lint/dashboard counts have not been reverified
+  by this pytest work. Offloaded dependency files can cause the delay to recur.
 
 ## 4. Handoff contract for future agents
 
