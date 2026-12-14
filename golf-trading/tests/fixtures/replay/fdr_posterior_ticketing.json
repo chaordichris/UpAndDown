@@ -96,8 +96,8 @@
   },
   "expected_hashes": {
     "edge_annotation_hash": "938790bfd442fcc158f189ea357b9083b23306c31552871bcde30adbbee8766b",
-    "candidate_batch_hash": "9b88c92a376970c619465e4e49169dbdaf78610a2b983c5a2d95766c6be1e630",
-    "ticket_batch_hash": "46426df75313a775e1a8feffc4200968b76f5dc5adffc17659f1635224f7db44",
-    "manifest_hash": "2847b67a70540b2c02e5e58b6025997e2abf0dd61ae53ab794929aaba55f9501"
+    "candidate_batch_hash": "2c893cf8cfe03872c752c0e5915c90e4a0c9ab7b315a67dd0e73a0191ccfaeaa",
+    "ticket_batch_hash": "5289b3fa93c14f4b49a7c556f5b34e12533d32d4f5460646fff8c9a3da2d5312",
+    "manifest_hash": "71b73014882079f30340a0a2f5e66fa8c6c4483b3bb93d1af431ab43733146f3"
   }
 }

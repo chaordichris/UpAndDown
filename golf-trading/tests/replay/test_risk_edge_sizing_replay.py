@@ -26,6 +26,8 @@ def test_risk_edge_sizing_replay_contract_is_stable() -> None:
         "edges": 2,
         "sizing_results": 2,
     }
+    assert first["primary"]["edge"]["vig_removed"] is True
+    assert first["secondary"]["edge"]["vig_removed"] is True
     assert first["primary"]["edge"]["edge"] == fixture["expected"]["primary_edge"]
     assert first["primary"]["edge"]["passes_threshold"] is fixture["expected"][
         "primary_passes_threshold"

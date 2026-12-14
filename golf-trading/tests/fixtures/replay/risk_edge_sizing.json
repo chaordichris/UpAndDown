@@ -51,9 +51,9 @@
   },
   "expected_hashes": {
     "primary_edge_inputs_hash": "091844a216dfff7bab866eaf1e6e609067675194a56ac716376ead4d30e5b642",
-    "primary_sizing_inputs_hash": "b793ec7275cb74892f558387abb8ca1b1e58fd52aed1e1ab54ea1023f97056e3",
+    "primary_sizing_inputs_hash": "9c3da7613bcd64ac4d7282acbb6517d79f48852fa8b2617f5c276c68c987145c",
     "secondary_edge_inputs_hash": "990e138044da409fd5cd27e3cd5f988bc5062db50f36248d2ca7b870d1f9492e",
-    "secondary_sizing_inputs_hash": "b56194902ea1b281c64d09600987800a44ed74d529aec81a8231ac1b57fe4b39",
-    "manifest_hash": "8a2c796eb90197c5e76d32763a3ecb834396d54162694d6a96197b733f3dd655"
+    "secondary_sizing_inputs_hash": "a84c493230ce64a8634a1b07b34cefafe6d18a40772c17ed03c60a8535dedf62",
+    "manifest_hash": "b449cd3b25abd347a7fa040a9f52b23d29e8bcd8d158c9275dc14dd3593b2b51"
   }
 }
