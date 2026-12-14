@@ -15,6 +15,13 @@
 - The canonical tournament-week workflow is `golf-trading/scripts/run-week.sh`: review `picks-dry` artifacts before `picks-persist`, then ticket and manually operate through `tickets`/`console`. Do not sweep stale candidates without checking the event.
 - Control-plane verification is `cd control-plane && npm test`; `npm start` serves only on `127.0.0.1:4600` and requires Node 18+ but no `npm install`.
 
+## Standing GitHub Authorization
+
+- The repository owner authorizes agents to create task branches, make scoped commits, push those branches, create/update pull requests, review diffs and checks, and merge ready PRs for work within the user's agreed scope. This includes the Splash research/backtesting work. No additional per-PR permission question is required.
+- Use the GitHub PR workflow to keep completed work in the remote repository. Keep commits focused by behavior, run the relevant checks, review the complete diff, address blocking findings, and check the current PR head before merging.
+- Prefer squash merges for feature PRs. Honor repository protections and required checks; never bypass them or force-push `main`. Do not merge known failing changes. Identify self-review as self-review, not independent approval.
+- This authorization does not change GitHub account permissions, sandbox/tool approval policy, or authorize publishing secrets, changing repository security settings, or unrelated work. If a tool blocks an authorized action, report the concrete blocker and continue unaffected work.
+
 ## Control-Plane Boundary
 
 - The dashboard reads only atomic JSON status files under `golf-trading/artifacts/control-plane/`; it does not import strategy code or access the strategy database. Preserve `CONTRACT.md` and its `inputs_hash`/staleness semantics.
