@@ -154,6 +154,7 @@ class SplashConfig:
         self.history_max_pages: int = d.get("history_max_pages", 20)
         self.history_timeout_seconds: float = d.get("history_timeout_seconds", 15.0)
         self.research_backtest: dict[str, Any] = d.get("research_backtest", {})
+        self.research_joint: dict[str, Any] = d.get("research_joint", {})
         self.datagolf_base_url: str = d["datagolf_base_url"]
         self.tiers: tuple[int, ...] = tuple(d.get("tiers", [1, 2, 3, 4, 5, 6]))
         self.player_pool_limit: int = d.get("player_pool_limit", 50)

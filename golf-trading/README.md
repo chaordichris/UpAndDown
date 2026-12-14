@@ -40,6 +40,11 @@ contracts. Both fixed baselines lost their fees; two inspected weeks provide
 no strategy validation. Broader untouched coverage and Bayesian attack/hedge
 challengers are the next research stage.
 
+The first [joint-outcome research prototype](docs/splash-joint-model.md) now
+separates parameter worlds from tournament randomness and applies a coherent
+field-wide cut. It is an offline prior-predictive contract; calibration and
+payout-aware portfolio selection remain ahead.
+
 ## Project structure
 
 ```
