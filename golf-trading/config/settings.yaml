@@ -117,6 +117,13 @@ splash:
       - fdb03233-cefa-4171-9486-c17b1d6ab2ad  # Open
       - 48ea57cc-960b-4025-9ed6-f8501d574190  # Wyndham
     primary_policy: dg_mean_1
+  # Offline joint-model sensitivity assumptions, not calibrated posterior facts.
+  research_joint:
+    outer_draws: 8
+    inner_draws: 64
+    seed: 20261214
+    prior_skill_sd: 0.25
+    form_variance_fraction: 0.25
   # DataGolf feeds base (enrichment stage).
   datagolf_base_url: https://feeds.datagolf.com
   # Player tiers to capture and roster.

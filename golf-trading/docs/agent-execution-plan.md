@@ -394,8 +394,17 @@ baselines lose their full fees in each case; cash stays flat. This is a two-week
 engineering result, not strategy validation. Full suite: 681 passed in 5.29s;
 67 focused cases, Ruff and formatting checks passed. See the protocol for artifacts.
 
-Next: broaden independently timestamped historical coverage or start prospective
-shadow capture, then implement frozen Bayesian attack/hedge challengers
+Next foundation implemented on 2026-12-14: `joint_model.py` and
+`scripts/simulate_splash_joint.py` provide nested prior-predictive draws around
+DataGolf anchors, coherent top-N-and-ties cuts and explicit course-to-par means.
+The synthetic smoke and 16 tests exercise parameter/tournament separation,
+full-field admission and timing. Experiment controls are `splash.research_joint`.
+See [joint model contract](splash-joint-model.md). No calibration data were fitted.
+
+All inspected slates are now configured development-only; a fresh campaign
+freeze correctly fails on the existing archive for insufficient untouched weeks.
+Next: broaden independently timestamped full-field coverage or start prospective
+shadow capture, calibrate this contract, then implement frozen Bayesian attack/hedge challengers
 with calibration and week-level uncertainty. Reconciled allocations are
 not verified cash disbursements or a strategy profitability claim. Retrospective
 policy freezes precede test evaluation; as-traded claims additionally require
