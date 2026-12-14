@@ -346,6 +346,63 @@ only when the evidence shows cross-module reasoning is required.
   freshness, and the historical lint/dashboard counts have not been reverified
   by this pytest work. Offloaded dependency files can cause the delay to recur.
 
+### Splash research — Payout-focused Bayesian portfolios
+
+**Accepted research direction (2026-12-13):** a DataGolf-anchored Bayesian strategy
+focused on winning lineups and a tested downside hedge. See
+[Splash strategy research](splash-strategy-research.md).
+The first slice adds `scripts/backtest_splash.py` (`audit` and `replay`),
+`src/fantasy/splash/backtest.py`, retained scenario payouts in the shared lineup
+simulator, and `tests/unit/test_splash_backtest.py`. See the
+[backtest protocol](splash-backtest-protocol.md) for commands and the experiment
+contract. The local audit found five week directories, two logged entries,
+zero settled ledger results, and two post-lock week manifests. Synthetic and
+assumed-field replays are labeled; historical-profitability claims are rejected.
+
+Next slice completed: `capture-final` and `reconcile` now use public standings
+and golfer-result GET views, verify normalized capture hashes, and reconcile
+the 55-entry TOUR Championship contest. All 30 golfer scores, 54 submitted
+entry scores, 55 ranks/tie flags/payouts, and golfer ownership counts match;
+the unsubmitted entry's official score of 192 is explicitly source-only.
+Published payouts total 96,250 cents. The redacted observed fixture and
+`tests/unit/test_splash_history.py` pin this contract. New capture configuration:
+`splash.leaderboards_api_base_url`, `splash.history_page_size`,
+`splash.history_max_pages`, and `splash.history_timeout_seconds`.
+
+Decision admission and the frozen chronological baseline runner are implemented
+in `decision_evidence.py` and `campaign.py`, with offline contract tests in
+`test_splash_campaign.py`. The CLI adds `admit-decisions`, `freeze-campaign`,
+`capture-campaign`, and `run-campaign`. All experimental knobs live under
+`splash.research_backtest`; live selection and risk settings are unchanged.
+The first universe admits Open and Wyndham inputs and excludes post-lock
+manifests, unsupported scoring, and the inspected development slate. There
+are only two usable weeks, allowing a zero-fit baseline smoke campaign with
+one validation week and one final holdout, not a fitted Bayesian experiment.
+
+Campaign 001 was frozen and attempted, but remains incomplete: Open exposes
+fractional-cent tied-allocation/remainder differences; three zero-pick Wyndham
+golfer records lack rounds. The protocol records exact artifacts and diagnostics.
+No ROI summary was emitted. Full suite: 670 passed; focused Ruff passed.
+
+Completed on 2026-12-14: v2 research reconciliation floors tied shares to whole
+cents and accounts for the remainder; explicit unpicked missing-round exceptions
+cannot be selected in counterfactual lineups. Live fractional-share math is
+unchanged. The `run-development` CLI records changed evaluator hashes while
+preserving the original freeze and verifying its decision inputs/policies.
+Both cases reconcile and the repaired development replay completes. Both fixed
+baselines lose their full fees in each case; cash stays flat. This is a two-week
+engineering result, not strategy validation. Full suite: 681 passed in 5.29s;
+67 focused cases, Ruff and formatting checks passed. See the protocol for artifacts.
+
+Next: broaden independently timestamped historical coverage or start prospective
+shadow capture, then implement frozen Bayesian attack/hedge challengers
+with calibration and week-level uncertainty. Reconciled allocations are
+not verified cash disbursements or a strategy profitability claim. Retrospective
+policy freezes precede test evaluation; as-traded claims additionally require
+actual pre-lock plans. Coordinate with SP-3 results collection and
+SP-4 risk hardening. Production optimizer defaults, STAB-1 ordering, and
+capital gates remain unchanged.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:

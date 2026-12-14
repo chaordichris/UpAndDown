@@ -8,6 +8,17 @@ SP-5 sequenced below.
 pre-committed gates. This plan makes those properties *operational*, not
 aspirational, for the weekly Splash workflow.
 
+**Accepted strategy research (2026-12-13):**
+[Payout-focused Bayesian portfolios](splash-strategy-research.md) develops the
+attack/stabilizer hypothesis, a joint-payout evaluation design, and experiments
+for SP-3 calibration and SP-4 risk work. Existing production settings and phase
+gates are unchanged. The evidence-audit CLI and joint scenario evaluator now
+exist, alongside public final-result capture and reconciliation for a 55-entry
+contest. The [backtest protocol](splash-backtest-protocol.md) records commands,
+the unsubmitted-entry scoring exception, and the planned chronological
+campaign. This does not settle the operator ledger or prove strategy returns;
+decision-input admission and frozen policy evaluation remain open.
+
 ## 0. Where we actually are
 
 The good news the artifacts already prove: the portfolio generator **fails

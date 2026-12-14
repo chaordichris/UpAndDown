@@ -80,6 +80,26 @@ Those protected flows were not exercised.
 
 ## Endpoint Matrix
 
+Follow-up verified 2026-12-13: the public standings page also calls
+`https://api.splashsports.com/leaderboards-service/api`. Its
+`GET /contests/<contest_uuid>/slates/<slate_uuid>` accepts `picksSlateId` and
+`leaderboardType=CUMULATIVE` query parameters. For the finalized 55-entry TOUR
+Championship case it returns ranks, tie flags, cent/dollar payout fields, and
+`picks.playerPicks` without credentials. Numeric ranks are zero-based in this
+feed; the normalized fixture converts them to one-based competition ranks.
+
+`GET /contests/<contest_uuid>/slates/<slate_uuid>/players` on the existing
+contests-service base returns final contest-scored golfer results, round
+activities, tiers, `picksCount`, and ownership fractions. These fixed GET
+routes are now allowlisted in `SplashReadOnlyClient`; the protected `/picks`
+path and writes other than the existing read-only contest search remain denied.
+
+The separate `/pick-history` and slate-entry probes returned HTTP 401; no
+credentials or alternate authentication were attempted. Public final capture
+persists only selected scoring fields and pseudonymized entry IDs. See the
+[historical reconstruction contract](splash-backtest-protocol.md#first-historical-settlement-reconstruction-2026-12-13)
+for the observed fixture, commands, and limitations.
+
 | Surface | Method | Endpoint | Auth | Pagination | Notes |
 |---|---:|---|---|---|---|
 | League discovery | `GET` | `https://api.splashsports.com/games-service/api/v1/leagues` | No for public list | None | Returns league ids, aliases, sports, active flags. PGA is `alias=pga`, `sport=golf`. |

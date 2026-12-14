@@ -93,6 +93,30 @@ splash:
   artifact_dir: artifacts/splash-week
   # Read-only Splash contests API base (discover/capture stages).
   api_base_url: https://api.splashsports.com/contests-service/api
+  # Public historical results/standings capture; no authenticated picks calls.
+  leaderboards_api_base_url: https://api.splashsports.com/leaderboards-service/api
+  history_page_size: 100
+  history_max_pages: 20
+  history_timeout_seconds: 15.0
+  # Offline research controls, not live bankroll or entry recommendations.
+  research_backtest:
+    fee_budget_entries: 2
+    baseline_entry_counts: [1, 2]
+    replacement_seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+    cut_rounds: 2
+    missed_cut_relative_score_mean: 2.0
+    # Zero training is allowed here only because these controls fit no parameters.
+    minimum_training_weeks: 0
+    validation_weeks: 1
+    test_weeks: 1
+    final_holdout_weeks: 1
+    embargo_weeks: 0
+    # These slates have inspected outcomes; never reuse them as untouched tests.
+    development_slates:
+      - 7a442792-a354-4a57-8dab-3e28fb0c7ba9  # TOUR Championship
+      - fdb03233-cefa-4171-9486-c17b1d6ab2ad  # Open
+      - 48ea57cc-960b-4025-9ed6-f8501d574190  # Wyndham
+    primary_policy: dg_mean_1
   # DataGolf feeds base (enrichment stage).
   datagolf_base_url: https://feeds.datagolf.com
   # Player tiers to capture and roster.

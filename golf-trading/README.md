@@ -27,6 +27,19 @@ for offloaded virtual-environment files before changing tests. See
 [pytest troubleshooting](docs/pytest-troubleshooting.md) for the diagnosis and
 local-file recovery commands.
 
+Splash strategy research has a separate
+[backtest protocol](docs/splash-backtest-protocol.md), including a local archive
+audit and reproducible joint-payout scenario replay. The current harness
+distinguishes synthetic/assumed-field experiments from historical evidence;
+public final-result capture now reconciles a 55-entry contest, with an explicit
+exception for one unsubmitted entry. Decision admission and frozen chronological
+baseline campaigns now bind pre-lock inputs, policy code, splits and capture
+settings before outcome retrieval. A separately labeled development replay now
+reconciles Open and Wyndham using explicit cent-rounding and missing-round
+contracts. Both fixed baselines lost their fees; two inspected weeks provide
+no strategy validation. Broader untouched coverage and Bayesian attack/hedge
+challengers are the next research stage.
+
 ## Project structure
 
 ```

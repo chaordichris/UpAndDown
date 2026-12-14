@@ -5,10 +5,33 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
+
+from src.config import get_settings
 from src.fantasy.splash.backtest import aware_timestamp, run_splash_scenario_replay
+from src.fantasy.splash.campaign import (
+    SplashCampaignConfig,
+    freeze_campaign,
+    run_development_campaign,
+    run_frozen_campaign,
+    verify_campaign,
+)
+from src.fantasy.splash.client import contest_id_from_ref
+from src.fantasy.splash.decision_evidence import (
+    admit_decision_directory,
+    seal_artifact,
+    verify_artifact,
+)
+from src.fantasy.splash.history import (
+    SplashHistoryCaptureConfig,
+    capture_final_contest,
+    reconcile_final_capture,
+)
 from src.storage.hashing import stable_hash
 
 AUDIT_FILES = (
@@ -17,6 +40,75 @@ AUDIT_FILES = (
     "pre-tournament.json",
     "splash-results-ledger.json",
 )
+
+CAMPAIGN_CODE_FILES = (
+    "scripts/backtest_splash.py",
+    "src/config.py",
+    "src/storage/hashing.py",
+    "src/ingestion/datagolf.py",
+    "src/fantasy/splash/backtest.py",
+    "src/fantasy/splash/client.py",
+    "src/fantasy/splash/decision_evidence.py",
+    "src/fantasy/splash/campaign.py",
+    "src/fantasy/splash/history.py",
+    "src/fantasy/splash/lineup_simulator.py",
+    "src/fantasy/splash/parser.py",
+    "src/fantasy/splash/models.py",
+    "src/fantasy/splash/mapping.py",
+)
+
+
+def capture_campaign_outcomes(campaign: dict[str, Any]) -> dict[str, Any]:
+    """Capture only after the freeze, preserve existing observations, expose no P&L."""
+    verify_campaign(campaign)
+    config = SplashHistoryCaptureConfig(**campaign["history_capture_config"])
+    records = []
+    for case in campaign["cases"]:
+        identity = case["decision"]["identity"]
+        path = Path(case["outcome_path"])
+        try:
+            cached = path.exists()
+            capture = (
+                json.loads(path.read_text())
+                if cached
+                else capture_final_contest(identity["contest_id"], config=config)
+            )
+            if (
+                aware_timestamp(capture["capture_started_at"])
+                < aware_timestamp(campaign["frozen_at"])
+                or capture["capture_config"] != campaign["history_capture_config"]
+                or capture["contest"]["id"] != identity["contest_id"]
+            ):
+                raise ValueError("outcome capture does not belong to this frozen campaign")
+            if reconcile_final_capture(capture)["status"] == "mismatch":
+                raise ValueError("published settlement does not reconcile")
+            if not cached:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("x") as output:
+                    json.dump(capture, output, indent=2, sort_keys=True, allow_nan=False)
+                    output.write("\n")
+            records.append(
+                {
+                    "contest_id": identity["contest_id"],
+                    "status": "cached" if cached else "captured",
+                    "capture_hash": capture["artifact_hash"],
+                }
+            )
+        except (OSError, ValueError, KeyError, TypeError, httpx.HTTPError) as error:
+            records.append(
+                {"contest_id": identity["contest_id"], "status": "blocked", "reason": str(error)}
+            )
+        print(f"{identity['contest_id']}: {records[-1]['status']}", flush=True)
+    return seal_artifact(
+        {
+            "artifact_type": "splash_campaign_capture_report",
+            "campaign_hash": campaign["artifact_hash"],
+            "captures": records,
+            "status": "incomplete"
+            if any(row["status"] == "blocked" for row in records)
+            else "captured",
+        }
+    )
 
 
 def audit_archive(root: Path) -> dict[str, Any]:
@@ -103,19 +195,135 @@ def main() -> None:
     audit.add_argument("--archive-root", type=Path, required=True)
     replay = commands.add_parser("replay")
     replay.add_argument("--fixture", type=Path, required=True)
+    capture = commands.add_parser("capture-final")
+    capture.add_argument("--contest", required=True)
+    capture.add_argument("--capture-output", type=Path, required=True)
+    reconcile = commands.add_parser("reconcile")
+    reconcile.add_argument("--capture", type=Path, required=True)
+    admit = commands.add_parser("admit-decisions")
+    admit.add_argument("--archive-roots", type=Path, nargs="+", required=True)
+    freeze = commands.add_parser("freeze-campaign")
+    freeze.add_argument("--decisions", type=Path, required=True)
+    freeze.add_argument("--outcome-root", type=Path, required=True)
+    for command in ("capture-campaign", "run-campaign"):
+        sub = commands.add_parser(command)
+        sub.add_argument("--campaign", type=Path, required=True)
+    development = commands.add_parser("run-development")
+    development.add_argument("--campaign", type=Path, required=True)
+    development.add_argument("--outcome-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    exclusive = args.command in {
+        "freeze-campaign",
+        "capture-campaign",
+        "run-campaign",
+        "run-development",
+    }
     try:
-        artifact = (
-            audit_archive(args.archive_root)
-            if args.command == "audit"
-            else run_splash_scenario_replay(json.loads(args.fixture.read_text()))
-        )
-    except (OSError, KeyError, TypeError, ValueError) as error:
+        if exclusive and args.output.exists():
+            raise ValueError("campaign records are immutable; choose a new output path")
+        if args.command == "audit":
+            artifact = audit_archive(args.archive_root)
+        elif args.command == "replay":
+            artifact = run_splash_scenario_replay(json.loads(args.fixture.read_text()))
+        elif args.command == "reconcile":
+            artifact = reconcile_final_capture(json.loads(args.capture.read_text()))
+        elif args.command == "admit-decisions":
+            settings = get_settings().splash
+            if any(not root.is_dir() for root in args.archive_roots):
+                raise ValueError("every archive root must exist")
+            directories = sorted(
+                {
+                    path.parent.resolve()
+                    for root in args.archive_roots
+                    for path in root.rglob("week-manifest.json")
+                }
+            )
+            decisions = [
+                admit_decision_directory(
+                    path, max_forecast_age_hours=settings.max_fixture_age_hours
+                )
+                for path in directories
+            ]
+            artifact = seal_artifact(
+                {"artifact_type": "splash_decision_universe", "decisions": decisions}
+            )
+        elif args.command == "freeze-campaign":
+            universe = json.loads(args.decisions.read_text())
+            verify_artifact(universe)
+            settings = get_settings().splash
+            capture_config = SplashHistoryCaptureConfig(
+                settings.api_base_url,
+                settings.leaderboards_api_base_url,
+                settings.history_page_size,
+                settings.history_max_pages,
+                settings.history_timeout_seconds,
+            )
+            root = Path(__file__).resolve().parents[1]
+            artifact = freeze_campaign(
+                universe["decisions"],
+                config=SplashCampaignConfig(**settings.research_backtest),
+                outcome_root=args.outcome_root,
+                code_paths=tuple(root / name for name in CAMPAIGN_CODE_FILES),
+                frozen_at=datetime.now(UTC).isoformat(),
+                history_capture_config=asdict(capture_config),
+            )
+        elif args.command == "capture-campaign":
+            artifact = capture_campaign_outcomes(json.loads(args.campaign.read_text()))
+        elif args.command == "run-campaign":
+            artifact = run_frozen_campaign(json.loads(args.campaign.read_text()))
+        elif args.command == "run-development":
+            artifact = run_development_campaign(
+                json.loads(args.campaign.read_text()), outcome_root=args.outcome_root
+            )
+        else:
+            if args.capture_output.resolve() == args.output.resolve():
+                raise ValueError("capture and reconciliation outputs must be different paths")
+            settings = get_settings().splash
+            captured = capture_final_contest(
+                contest_id_from_ref(args.contest),
+                config=SplashHistoryCaptureConfig(
+                    api_base_url=settings.api_base_url,
+                    leaderboards_api_base_url=settings.leaderboards_api_base_url,
+                    page_size=settings.history_page_size,
+                    max_pages=settings.history_max_pages,
+                    timeout_seconds=settings.history_timeout_seconds,
+                ),
+            )
+            artifact = reconcile_final_capture(captured)
+            args.capture_output.parent.mkdir(parents=True, exist_ok=True)
+            args.capture_output.write_text(
+                json.dumps(captured, indent=2, sort_keys=True, allow_nan=False) + "\n"
+            )
+    except (OSError, KeyError, TypeError, ValueError, httpx.HTTPError) as error:
         parser.error(str(error))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(artifact, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    with args.output.open("x" if exclusive else "w") as output:
+        json.dump(artifact, output, indent=2, sort_keys=True, allow_nan=False)
+        output.write("\n")
+    if args.command == "audit":
+        print(json.dumps(artifact["summary"], sort_keys=True))
+    elif args.command == "replay":
+        print(
+            f"{artifact['evidence_kind']}: {len(artifact['portfolios'])} policies; historical evidence: false"
+        )
+    elif args.command == "admit-decisions":
+        print(
+            f"{sum(row['status'] == 'admitted' for row in artifact['decisions'])}/{len(artifact['decisions'])} decision directories admitted"
+        )
+    elif args.command == "freeze-campaign":
+        print(f"Frozen: {len(artifact['cases'])} cases, {len(artifact['folds'])} folds")
+    elif args.command in {"capture-campaign", "run-campaign", "run-development"}:
+        print(artifact["status"])
+    else:
+        print(
+            f"{artifact['status']}: {artifact['entry_count']} entries; "
+            f"{artifact['independently_reconstructed_entry_count']} independently scored; "
+            f"published payouts {artifact['published_payout_total_cents']} cents"
+        )
     print(f"Artifact: {args.output}")
+    if artifact.get("status") in {"mismatch", "incomplete"}:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
