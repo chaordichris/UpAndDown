@@ -1,6 +1,8 @@
 .PHONY: install test test-cov lint fmt check backtest report init-db clean
 
-PYTHON ?= python3
+# Prefer the project environment once it exists; fall back to the bootstrap
+# interpreter for first-time installation.
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PIP := $(PYTHON) -m pip
 PYTEST := $(PYTHON) -m pytest
 RUFF := $(PYTHON) -m ruff
@@ -26,12 +28,12 @@ init-db:
 	$(PYTHON) scripts/init_db.py
 
 backtest:
-	@echo "Backtesting is not implemented yet. See docs/agent-execution-plan.md (WS-7)." >&2
-	@exit 1
+	@echo "Backtesting is available through scripts/backtest_replay.py and scripts/backtest_review.py."
+	@echo "See docs/backtest-artifact-runbook.md for the required fixture and event inputs."
 
 report:
-	@echo "Reporting is not implemented yet. See docs/agent-execution-plan.md (WS-8)." >&2
-	@exit 1
+	@echo "Reporting is available through scripts/paper_trade.py report and scripts/phase_gate_check.py."
+	@echo "See docs/paper-trading-phase3-proof-runbook.md for the operator workflow."
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true

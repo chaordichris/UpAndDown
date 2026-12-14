@@ -26,6 +26,11 @@ from src.fantasy.splash import (  # noqa: E402
     simulate_player_score_distributions,
     splash_scoring_config_from_rules,
 )
+from src.fantasy.splash.contest_sizing import (  # noqa: E402
+    conservative_field_size,
+    field_size_at_fraction,
+    scale_payout_ladder,
+)
 from src.fantasy.splash.io_utils import (  # noqa: E402
     fixture_path as _fixture_path,
     load_json as _load_json,
@@ -63,6 +68,18 @@ def main() -> None:
     parser.add_argument("--lineup-id-prefix", default="rungood")
     parser.add_argument("--ownership-concentration", type=float, default=1.0)
     parser.add_argument("--ownership-uncertainty-sd", type=float, default=0.25)
+    parser.add_argument(
+        "--resizable-field-size-fraction",
+        type=float,
+        default=None,
+        help=(
+            "Sensitivity override for RESIZABLE contests: interpolates both legs' "
+            "assumed field size between filled_entries (0.0, locks now) and "
+            "max_entries (1.0, fills to cap), with the payout table scaled to "
+            "match. Omit to use each leg's natural default (conservative= "
+            "filled_entries, convex=max_entries)."
+        ),
+    )
     parser.add_argument(
         "--candidate-generation",
         choices=("deterministic", "projected"),
@@ -110,6 +127,7 @@ def main() -> None:
         lineup_id_prefix=args.lineup_id_prefix,
         ownership_concentration=args.ownership_concentration,
         ownership_uncertainty_sd=args.ownership_uncertainty_sd,
+        resizable_field_size_fraction=args.resizable_field_size_fraction,
         candidate_generation=args.candidate_generation,
         acknowledged_exclusions=frozenset(args.acknowledged_exclusions or ()),
     )
@@ -135,6 +153,7 @@ def generate_portfolios(
     ownership_concentration: float,
     ownership_uncertainty_sd: float,
     candidate_generation: str,
+    resizable_field_size_fraction: float | None = None,
     acknowledged_exclusions: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     contest = parse_contest_detail(_load_json(contest_fixture))
@@ -174,6 +193,8 @@ def generate_portfolios(
         max_shared_players_between_lineups=series.convex.max_shared_players_between_lineups,
     )
 
+    conservative_field: int | None = None
+    convex_field: int | None = None
     if hard_review_items:
         conservative = optimize_lineup_portfolio(
             candidates=(),
@@ -221,8 +242,37 @@ def generate_portfolios(
                 lineup_id_prefix=lineup_id_prefix,
                 max_candidates=max_candidates,
             )
-        opponent_assumptions = SplashOpponentLineupAssumptions(
-            public_contest_size=contest.max_entries or len(lineups),
+        # Field-size assumption per leg. RESIZABLE contests may lock with far
+        # fewer entries (and a proportionally smaller prize pool) than the
+        # advertised cap, so the conservative leg prices the worst case (locks
+        # right now) while convex keeps pricing the upside case (fills to
+        # cap). GUARANTEED contests are unaffected: conservative_field_size
+        # falls back to max_entries for them, matching prior behavior.
+        # `resizable_field_size_fraction` (sensitivity sweep only) overrides
+        # both legs to the same interpolated point between those two extremes.
+        if resizable_field_size_fraction is not None:
+            conservative_field = field_size_at_fraction(
+                contest, resizable_field_size_fraction, fallback=len(lineups)
+            )
+            convex_field = conservative_field
+        else:
+            conservative_field = conservative_field_size(contest, fallback=len(lineups))
+            convex_field = contest.max_entries or len(lineups)
+        conservative_payout_ladder = scale_payout_ladder(
+            contest.payout_ladder, conservative_field, contest.max_entries
+        )
+        convex_payout_ladder = scale_payout_ladder(
+            contest.payout_ladder, convex_field, contest.max_entries
+        )
+        conservative_assumptions = SplashOpponentLineupAssumptions(
+            public_contest_size=conservative_field,
+            seed=seed,
+            external_ownership_by_player_id=external_ownership_by_player_id,
+            ownership_concentration=ownership_concentration,
+            ownership_uncertainty_sd=ownership_uncertainty_sd,
+        )
+        convex_assumptions = SplashOpponentLineupAssumptions(
+            public_contest_size=convex_field,
             seed=seed,
             external_ownership_by_player_id=external_ownership_by_player_id,
             ownership_concentration=ownership_concentration,
@@ -235,8 +285,8 @@ def generate_portfolios(
             sampled_golfer_outcomes=outcomes,
             drop_worst_count=contest.roster_rule.drop_worst_count,
             scoring_rules=contest.scoring_rules,
-            payout_ladder=contest.payout_ladder,
-            opponent_assumptions=opponent_assumptions,
+            payout_ladder=conservative_payout_ladder,
+            opponent_assumptions=conservative_assumptions,
             portfolio_config=conservative_config,
             evaluation_batch_size=evaluation_batch_size,
         )
@@ -247,8 +297,8 @@ def generate_portfolios(
             sampled_golfer_outcomes=outcomes,
             drop_worst_count=contest.roster_rule.drop_worst_count,
             scoring_rules=contest.scoring_rules,
-            payout_ladder=contest.payout_ladder,
-            opponent_assumptions=opponent_assumptions,
+            payout_ladder=convex_payout_ladder,
+            opponent_assumptions=convex_assumptions,
             portfolio_config=convex_config,
             evaluation_batch_size=evaluation_batch_size,
         )
@@ -291,6 +341,14 @@ def generate_portfolios(
             "max_entries": contest.max_entries,
             "max_entries_per_user": contest.max_entries_per_user,
             "filled_entries": contest.filled_entries,
+            "resizing_mode": contest.resizing_mode,
+            "fill_ratio": (
+                round(contest.filled_entries / contest.max_entries, 4)
+                if contest.filled_entries and contest.max_entries
+                else None
+            ),
+            "conservative_assumed_field_size": conservative_field,
+            "convex_assumed_field_size": convex_field,
             "inputs_hash": contest.inputs_hash,
         },
         "input_fixtures": {

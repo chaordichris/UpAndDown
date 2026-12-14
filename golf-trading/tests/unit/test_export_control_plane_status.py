@@ -48,6 +48,29 @@ def test_splash_open_positions_reads_real_writer_schema(tmp_path: Path) -> None:
     assert "rungood-1508" in positions[0]["description"]
 
 
+def test_splash_open_positions_shows_player_names_not_lineup_id(tmp_path: Path) -> None:
+    week_dir = tmp_path / "splash-week" / "2026-07-open"
+    _write_ledger(
+        week_dir / "splash-results-ledger.json",
+        lineup_entries=[
+            {
+                "entry_id": "entry-1",
+                "contest_id": "contest-a",
+                "contest_name": "Betsperts Golf $10 The Open Championship",
+                "lineup_id": "rungood-1508",
+                "players": ["Tommy Fleetwood", "Viktor Hovland"],
+                "entry_fee_dollars": 10.0,
+                "entered_at": "2026-07-16T13:39:50Z",
+            }
+        ],
+    )
+
+    positions, _, _ = _splash_open_positions(tmp_path)
+
+    assert "Tommy Fleetwood, Viktor Hovland" in positions[0]["description"]
+    assert "rungood-1508" not in positions[0]["description"]
+
+
 def test_splash_open_positions_excludes_settled_contests(tmp_path: Path) -> None:
     week_dir = tmp_path / "splash-week" / "2026-07-open"
     _write_ledger(

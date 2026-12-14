@@ -1,6 +1,6 @@
 # UpAndDown Agent Execution Plan
 
-**Purpose:** turn the current Phase 2 baseline into a paper-trading system with quant-grade auditability, without blowing up the MVP with premature complexity.
+**Purpose:** operate and prove the Phase 3 paper-trading system with quant-grade auditability, without blowing up the MVP with premature complexity.
 
 ## 1. Current repo reality
 
@@ -13,7 +13,8 @@
 | WS-5 Risk baseline | Complete | `src/risk/sizing.py`, `src/risk/exposure.py`, `src/risk/drawdown.py` | Good MVP baseline, but not yet v0.2 quant-grade. |
 | WS-6 Execution + Logging | In progress | `src/execution/tickets.py`, `src/execution/persistence.py`, `scripts/paper_trade.py`, `tests/integration/test_execution_persistence.py` | Ticket generation, manual placement logging, settlement helpers, and operator CLI commands exist. Continue with replay contracts and execution diagnostics. |
 | WS-7 Backtesting | In progress | `src/backtest/leakage_guard.py`, `src/backtest/replay.py`, `src/backtest/summary.py`, `tests/replay/test_backtest_forecast_candidate_replay.py` | Initial leakage-checked replay spine exists for DataGolf forecast rows → candidate/ticket generation → settlement/CLV/reporting → multi-tournament summary. Broader historical data coverage remains open. |
-| WS-8 Monitoring + Reporting | In progress | `src/monitoring/clv.py`, `src/monitoring/attribution.py`, `src/monitoring/reports.py`, `tests/integration/test_stored_report.py`, `tests/replay/test_phase3_paper_trade_replay.py` | CLV capture, stored paper-trade reporting, ticket detail, export, open-action views, first pinned replay contract, initial P&L attribution, and promo P&L separation exist. Phase-gate reporting remains deferred. |
+| WS-8 Monitoring + Reporting | In progress | `src/monitoring/clv.py`, `src/monitoring/attribution.py`, `src/monitoring/reports.py`, `scripts/phase_gate_check.py`, `tests/integration/test_stored_report.py`, `tests/replay/test_phase3_paper_trade_replay.py` | CLV capture, stored reporting, open-action views, attribution, promo separation, and deterministic phase-gate artifacts exist. The remaining blocker is sufficient clean operator-entered evidence. |
+| WS-11 Splash DFS pod | In progress — SP-1 done, SP-2 generator/card/sensitivity consolidation done | `src/fantasy/splash/`, `scripts/*splash*.py`, `docs/splash-bulletproof-plan.md` | Separate pod, own bulletproofing plan (SP-1 through SP-5). SP-1 preflight gate and the SP-2 one-command runner skeleton are built; the generator/lineup-card/sensitivity script pairs are consolidated behind one canonical module each with the rungood-named scripts as thin shims, plus an operator `--acknowledge-exclusion` escape hatch. Config graduation to `settings.yaml` beyond the current SP-2 slice, the results/calibration loop (SP-3), and the pre-committed proof gate (SP-5) remain open — see `docs/splash-bulletproof-plan.md` for the full sequencing. |
 
 ## 2. Non-negotiable operating rules
 
@@ -224,6 +225,126 @@ paper-trading record, without contaminating gate evidence or automating executio
 - All modules are disabled by default behind config flags.
 - A fallback path preserves existing per-bet risk behavior when advanced controls fail.
 - Parallel backtests show no regression before any flag flips to default-on.
+
+### CP-1 — Control-plane action honesty (partially done 2026-07-29)
+
+**Goal:** the front end should only offer buttons that actually work. Every
+action it advertised was broken or misaimed, which is worse than offering none —
+a dashboard that lies about what it can do gets trusted exactly once.
+
+**The structural finding.** `control-plane/lib/actions.js` spawns a fixed-argv
+whitelist with `shell: false` and no user-supplied arguments. That is a
+deliberate security boundary, and it means an action can only be listed if it
+needs *no* per-run parameters. The weekly workflow is parameterized by contest
+UUID, market, week slug, and bankroll, so **the control plane structurally
+cannot drive a tournament week** without replacing that boundary. It is a
+dashboard, not a driver. The CLI (`scripts/run-week.sh`) is the driver.
+
+**Defects found (all six actions, 2026-07-29)**
+
+1. `run-edge-pipeline` (persist) omitted `--database-url`; `run_pipeline.py`
+   hard-errors "required unless `--dry-run` is set". Could never succeed.
+2. `run-edge-pipeline-dry` omitted `--market` (so matchups only, 1 of 6 live
+   markets) and `--analysis-output` (so no durable artifact).
+3. `mm-simulate` invoked `scripts/mm_simulate.py`, which does not exist.
+4. `splash-preflight` pointed at the pre-SP-2 `artifacts/splash-capture/rungood-*`
+   fixtures (dated 2026-07-01/02), not the SP-2 `artifacts/splash-week/<slug>/`
+   layout. Would fail the 72h freshness veto — correctly, but uselessly.
+5. All four Python actions ran as bare `python3` with no `PYTHONPATH=.`. None of
+   `run_pipeline.py`, `splash_preflight.py`, `export_control_plane_status.py`, or
+   `phase_gate_check.py` bootstraps `sys.path`, and `python3` is not the venv, so
+   every one failed at import before doing any work.
+6. No action existed for `run_splash_week.py` — the whole SP-2 weekly pipeline
+   was unwired. Correctly so, per the structural finding above.
+
+**Done this slice**
+- `control-plane/config/control-plane.json` reduced to the two genuinely
+  parameter-free actions (`export-status`, `phase-gate-check`), both now invoked
+  as `env PYTHONPATH=. .venv/bin/python …`.
+- A `_comment` block in that config records the fixed-argv constraint, so the
+  next agent does not re-add a parameterized action. `loadConfig` ignores unknown
+  keys; verified `node --test test/status.test.mjs` stays 5/5 green and `argv`
+  still never reaches the client.
+
+**Still open**
+- The `mm-simulate` action was deleted rather than fixed. Either land
+  `scripts/mm_simulate.py` or leave the pm-market-making pod dashboard-only;
+  its status file is currently ~3 weeks stale against a 168h window.
+- Both golf status files were 159h old at the time of writing, against 24h
+  (`sportsbook-edges`) and 48h (`splash-dfs`) windows. `export-status` needs to
+  run at the end of each weekly CLI run or the dashboard is permanently red.
+  Candidate: call it as a final stage of `scripts/run-week.sh`.
+- Deliberately deferred: making the control plane a real driver. That needs a
+  validated-parameter allowlist (enum for `--market`, UUID regex for
+  `--contest`, slug pattern for the week dir) replacing fixed argv, plus its own
+  tests. Do not start this without deciding the trust model first — the current
+  boundary is the only thing keeping arbitrary argv out of a spawn.
+- The 15-minute `RUN_TIMEOUT_MS` in `actions.js` is likely too short for the
+  Splash sensitivity sweep, if that ever becomes an action.
+
+### STAB-1 — Repository and operational stabilization
+
+**Goal:** make the existing system easy to verify and operate before adding
+more strategy capability. This lane is deliberately optimized for inexpensive
+models: use a low-cost coding model for bounded mechanical tasks, and escalate
+only when the evidence shows cross-module reasoning is required.
+
+**Execution policy**
+
+| Order | Task | Default model tier | Required output | Escalate when |
+|---|---|---|---|---|
+| 1 | Split the current mixed worktree into reviewable commits by concern | Low-cost | Proposed file-to-commit map, then atomic conventional commits after operator review | A file contains inseparable changes for multiple behaviors or the intended ownership is unclear |
+| 2 | Diagnose the pytest collection/run stall | Low-cost first pass | First hanging test or import, elapsed-time evidence, and a focused reproduction command | The stall is intermittent, concurrency-related, or spans process/network boundaries |
+| 3 | Triage the repository-wide Ruff baseline | Low-cost | Errors grouped into safe autofix, behavior-sensitive modernization, and intentional ignore candidates | A proposed fix changes ORM mappings, timestamps, serialization, or public interfaces |
+| 4 | Close Phase 3 operator actions | Operator, with low-cost assistant support | Readiness report showing zero open approved tickets, zero missing CLV, and zero missing attribution | Source data is absent, a ticket cannot be reconciled, or any record would require invention |
+| 5 | Refresh control-plane artifacts after each weekly run | Low-cost | Fresh status JSON plus `npm test` output; preserve fixed-argv security boundary | Automating the export changes failure semantics or requires parameterized dashboard actions |
+| 6 | Reconcile README, Makefile, and active plans after each completed lane | Low-cost | Documentation-only diff matching verified commands and artifacts | Documents disagree about architecture or phase-gate policy |
+
+**Cheap-model task contract**
+
+1. Give the model one bounded lane and the exact files in scope.
+2. Require a read-only diagnosis before edits for tests, lint, and Git history.
+3. Require focused verification; do not use a broad refactor to make a check green.
+4. Stop and hand off instead of guessing when operator data or architecture
+   decisions are missing.
+5. Record files touched, commands run, outputs produced, and deliberately
+   deferred risks using the handoff contract below.
+
+**Historical evidence baseline (2026-11-22)**
+
+- Phase 3 readiness: 1 settled tournament, 4 settled bets, 12 open approved
+  tickets, 4 missing CLV records, and 4 missing attribution records.
+- Control-plane tests pass 5/5.
+- Repository-wide Ruff currently reports 70 errors.
+- Full pytest and collection runs did not complete during the bounded project
+  review; do not describe Python verification as green until the stall is
+  isolated and the complete suite exits successfully.
+- Control-plane status artifacts are stale and must be regenerated from current
+  inputs before they are used operationally.
+
+**Stabilization follow-up (2026-12-13)**
+
+- Git task: `codex/project-stabilization` at `32a603c` already contained the
+  behavior-based commits. Staged/unstaged diffs and untracked-file checks were
+  empty before this follow-up; no further split or history rewrite was needed.
+- Pytest collection delay: `.venv` contained macOS `SF_DATALESS` dependency
+  files. First source reads took 0.45–0.96 seconds; repeated reads were under
+  1 ms. Reading the needed dependency files brought them local. Collection then
+  completed with 588 tests in 0.54 seconds.
+- The warm suite exposed four replay hash failures from the existing
+  `EdgeResult.vig_removed` schema addition in `5c647de`. A diagnostic process
+  excluding only that field reproduced all four old hash baselines exactly.
+  Refreshing the fixture hashes retains the provenance field and existing
+  economic assertions. See [pytest troubleshooting](pytest-troubleshooting.md)
+  for recovery and verification commands.
+- Verification: `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. .venv/bin/python -m
+  pytest tests/ -p no:cacheprovider -q --tb=short` completed with **588 passed**
+  in **3.12 seconds**, plus 491 existing SQLAlchemy `datetime.utcnow()`
+  deprecation warnings. The four affected replay tests passed independently
+  in 0.37 seconds. Task 2 is complete for this checkout.
+- Ruff triage is the next lane. Operator reconciliation, dashboard artifact
+  freshness, and the historical lint/dashboard counts have not been reverified
+  by this pytest work. Offloaded dependency files can cause the delay to recur.
 
 ## 4. Handoff contract for future agents
 

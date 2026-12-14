@@ -1,4 +1,15 @@
 {
+  "_comment": [
+    "Actions are a fixed-argv whitelist: spawned with shell:false and no",
+    "user-supplied arguments (see lib/actions.js). That boundary means an action",
+    "can only be listed here if it needs NO per-run parameters. Anything that",
+    "takes a contest UUID, a market, a week slug, or a bankroll is driven from",
+    "the CLI instead -- see golf-trading/scripts/run-week.sh.",
+    "",
+    "Every action must invoke the repo venv via `env PYTHONPATH=. .venv/bin/python`.",
+    "None of these scripts bootstrap sys.path themselves, and bare `python3` is",
+    "not the venv, so a plain `python3 scripts/foo.py` fails at import."
+  ],
   "port": 4600,
   "statusGlobs": ["../golf-trading/artifacts/control-plane"],
   "freshnessHours": {
@@ -13,37 +24,7 @@
       "label": "Refresh dashboard data",
       "description": "Rebuild all strategy status files from artifacts and the paper DB.",
       "cwd": "../golf-trading",
-      "argv": ["python3", "scripts/export_control_plane_status.py"],
-      "danger": false
-    },
-    {
-      "id": "run-edge-pipeline-dry",
-      "label": "Edge pipeline (dry run)",
-      "description": "Fetch → price → edge for matchups without writing to the DB.",
-      "cwd": "../golf-trading",
-      "argv": ["python3", "scripts/run_pipeline.py", "--dry-run"],
-      "danger": false
-    },
-    {
-      "id": "run-edge-pipeline",
-      "label": "Edge pipeline (persist)",
-      "description": "Full fetch → price → edge → persist run for the current tournament.",
-      "cwd": "../golf-trading",
-      "argv": ["python3", "scripts/run_pipeline.py"],
-      "danger": true
-    },
-    {
-      "id": "splash-preflight",
-      "label": "Splash preflight gate",
-      "description": "Validate this week's Splash fixtures before generating portfolios. Fails closed with remediation hints.",
-      "cwd": "../golf-trading",
-      "argv": [
-        "python3", "scripts/splash_preflight.py",
-        "--contest-fixture", "artifacts/splash-capture/rungood-contest-detail.json",
-        "--player-pools-fixture", "artifacts/splash-capture/rungood-player-pools-by-tier.json",
-        "--datagolf-ranks-fixture", "artifacts/splash-capture/rungood-datagolf-player-ranks.json",
-        "--score-anchors-fixture", "artifacts/splash-capture/rungood-datagolf-score-anchors-enriched.json"
-      ],
+      "argv": ["env", "PYTHONPATH=.", ".venv/bin/python", "scripts/export_control_plane_status.py"],
       "danger": false
     },
     {
@@ -51,15 +32,7 @@
       "label": "Phase 3 gate check",
       "description": "Recompute phase-gate evidence artifacts.",
       "cwd": "../golf-trading",
-      "argv": ["python3", "scripts/phase_gate_check.py"],
-      "danger": false
-    },
-    {
-      "id": "mm-simulate",
-      "label": "MM simulator (paper)",
-      "description": "Run the prediction-market market-making simulator and publish its status.",
-      "cwd": "../golf-trading",
-      "argv": ["python3", "scripts/mm_simulate.py", "--publish-status"],
+      "argv": ["env", "PYTHONPATH=.", ".venv/bin/python", "scripts/phase_gate_check.py"],
       "danger": false
     }
   ]

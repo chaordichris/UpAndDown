@@ -310,6 +310,109 @@ def _outright_payload(*, zero_edge: bool = False) -> dict:
     }
 
 
+def test_matchup_player_names_maps_both_datagolf_id_key_shapes() -> None:
+    # DataGolf returns p1_datagolf_id on some endpoints and p1_dg_id on others.
+    names = pipeline._matchup_player_names(
+        [
+            {
+                "p1_player_name": "Scottie Scheffler",
+                "p1_datagolf_id": "27774",
+                "p2_player_name": "Rory McIlroy",
+                "p2_datagolf_id": "17169",
+            },
+            {
+                "p1_player_name": "Collin Morikawa",
+                "p1_dg_id": "29767",
+                "p2_player_name": "Xander Schauffele",
+                "p2_dg_id": "29197",
+            },
+        ]
+    )
+
+    assert names == {
+        "27774": "Scottie Scheffler",
+        "17169": "Rory McIlroy",
+        "29767": "Collin Morikawa",
+        "29197": "Xander Schauffele",
+    }
+
+
+def test_matchup_player_names_includes_third_player_in_3_balls() -> None:
+    names = pipeline._matchup_player_names(
+        [
+            {
+                "p1_player_name": "A", "p1_datagolf_id": "1",
+                "p2_player_name": "B", "p2_datagolf_id": "2",
+                "p3_player_name": "C", "p3_datagolf_id": "3",
+            }
+        ]
+    )
+
+    assert names == {"1": "A", "2": "B", "3": "C"}
+
+
+def test_matchup_player_names_skips_entries_with_no_id() -> None:
+    # A missing ID must not create a "" key that later shadows a real lookup.
+    names = pipeline._matchup_player_names(
+        [{"p1_player_name": "No Id", "p2_player_name": "B", "p2_datagolf_id": "2"}]
+    )
+
+    assert names == {"2": "B"}
+
+
+def test_matchup_results_table_prints_names_not_datagolf_ids(
+    tmp_path,
+    monkeypatch,
+    capsys,
+) -> None:
+    monkeypatch.setenv("DATAGOLF_API_KEY", "test-key")
+    clear_config_cache()
+    payload = {
+        "event_name": "Rocket Classic",
+        "last_updated": "2026-07-29 12:00:00 UTC",
+        "match_list": [
+            {
+                "p1_player_name": "Scottie Scheffler",
+                "p1_datagolf_id": "27774",
+                "p2_player_name": "Rory McIlroy",
+                "p2_datagolf_id": "17169",
+                "ties": "void",
+                # DG baseline lives under odds.datagolf in the live shape.
+                # Normalised fair p1 ~.586 vs DK no-vig ~.520 = ~6.6% edge,
+                # comfortably over the 3% core threshold.
+                "odds": {
+                    "draftkings": {"p1_odds": -118, "p2_odds": 100},
+                    "datagolf": {"p1_odds": -160, "p2_odds": 130},
+                },
+            }
+        ],
+    }
+
+    class FakeClient:
+        def __init__(self, api_key: str, session) -> None:
+            pass
+
+        def fetch_live_matchups(self, *, tour: str, market: str, odds_format: str):
+            return SimpleNamespace(data=payload)
+
+    monkeypatch.setattr(pipeline, "DataGolfClient", FakeClient)
+    try:
+        pipeline.run_pipeline(
+            database_url=None,
+            tour="pga",
+            books=["draftkings"],
+            dry_run=True,
+            market="tournament_matchups",
+        )
+    finally:
+        clear_config_cache()
+
+    out = capsys.readouterr().out
+    assert "Scottie Scheffler" in out
+    # The raw DataGolf ID must not be what the operator reads a bet off of.
+    assert "27774" not in out
+
+
 def _fake_client(payload: dict, expected_market: str):
     class FakeDataGolfClient:
         def __init__(self, api_key: str, session) -> None:

@@ -20,6 +20,7 @@ from src.fantasy.splash.io_utils import (  # noqa: E402
     load_json as _load_json,
     write_json as _write_json,
 )
+from src.fantasy.splash.mapping import name_key as _name_key  # noqa: E402
 from src.fantasy.splash.parser import parse_player_pool  # noqa: E402
 from src.storage.hashing import stable_hash  # noqa: E402
 
@@ -191,8 +192,9 @@ def _datagolf_display_name(name: str) -> str:
     return " ".join(f"{first} {last}".split())
 
 
-def _name_key(name: str) -> str:
-    return " ".join(name.casefold().split())
+# _name_key is imported from src.fantasy.splash.mapping. It used to be a
+# byte-identical copy here, which is exactly how the two silently drift apart --
+# and both sides of a match key have to fold identically or nothing matches.
 
 
 if __name__ == "__main__":

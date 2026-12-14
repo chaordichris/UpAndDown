@@ -48,6 +48,14 @@ from src.storage.hashing import stable_hash  # noqa: E402
 RUNNER_VERSION = "splash-week-runner-v1"
 MANIFEST_FILENAME = "week-manifest.json"
 
+# Optional per-week repair file. Splash and DataGolf disagree on some player
+# names in ways name folding cannot settle (nicknames: Matt/Matthew,
+# Nico/Nicolas), and those need a human to assert the identity. Drop this file
+# in the week dir and capture applies it; absent, capture behaves as before.
+# Per-week by design: each row pins the Splash rank it was written against, and
+# the builder raises if that rank has moved.
+RANK_OVERRIDES_FILENAME = "datagolf-rank-overrides.json"
+
 
 # ---------------------------------------------------------------------------
 # Resolved configuration (mirrors the settings.yaml splash: block)
@@ -73,6 +81,7 @@ class SplashRunConfig:
     sensitivity_seeds: tuple[int, ...] = (20260701, 20260708)
     sensitivity_candidate_caps: tuple[int, ...] = (250, 500)
     sensitivity_ownership_concentrations: tuple[float, ...] = (0.75, 1.0, 1.25)
+    sensitivity_resizable_field_size_fractions: tuple[float, ...] = (0.0, 0.5, 1.0)
     max_fixture_age_hours: float = 72.0
     min_depth_multiple: float = 2.0
     series: str = "rungood"
@@ -109,6 +118,9 @@ def config_from_settings(overrides: dict[str, Any] | None = None) -> SplashRunCo
         sensitivity_seeds=tuple(splash.sensitivity_seeds),
         sensitivity_candidate_caps=tuple(splash.sensitivity_candidate_caps),
         sensitivity_ownership_concentrations=tuple(splash.sensitivity_ownership_concentrations),
+        sensitivity_resizable_field_size_fractions=tuple(
+            splash.sensitivity_resizable_field_size_fractions
+        ),
         max_fixture_age_hours=splash.max_fixture_age_hours,
         min_depth_multiple=splash.min_depth_multiple,
         series=splash.series,
@@ -144,6 +156,11 @@ class Stage:
     name: str
     outputs: dict[str, str]  # label -> filename relative to week_dir
     handler: Callable[[StageContext], StageResult]
+    # Files in the week dir the stage reads but does not produce. Their content
+    # must enter the stage's inputs_hash: otherwise editing one and re-running
+    # hits a warm cache and the edit is silently ignored, which is precisely
+    # the failure mode the manifest exists to prevent.
+    side_inputs: tuple[str, ...] = ()
 
 
 def upstream_path(ctx: StageContext, stage: str, label: str) -> Path:
@@ -184,10 +201,20 @@ def _stage_capture(ctx: StageContext) -> StageResult:
         base_url=ctx.config.api_base_url,
     )
     player_pools = _load_json(ctx.output_paths["player_pools"])
-    rank_rows, review = build_rank_rows(player_pools, fetch_datagolf_player_list())
+    # build_rank_rows takes manual overrides as its third argument. This call
+    # used to omit it, so the remediation the preflight report tells you to
+    # apply could not be applied through the runner at all -- you had to drop
+    # to the standalone script and resume with --start-stage.
+    overrides_path = ctx.week_dir / RANK_OVERRIDES_FILENAME
+    overrides = _load_json(overrides_path) if overrides_path.exists() else []
+    rank_rows, review = build_rank_rows(
+        player_pools, fetch_datagolf_player_list(), overrides
+    )
     _write_json(ctx.output_paths["datagolf_ranks"], rank_rows)
     _write_json(ctx.week_dir / "datagolf-rank-review.json", review)
-    return StageResult()
+    return StageResult(
+        detail=f"applied {len(overrides)} rank override(s)" if overrides else ""
+    )
 
 
 def _stage_enrich(ctx: StageContext) -> StageResult:
@@ -264,6 +291,7 @@ def _stage_preflight(ctx: StageContext) -> StageResult:
         player_pool,
         anchors,
         fixture_ages_hours,
+        contest=contest,
         max_fixture_age_hours=ctx.config.max_fixture_age_hours,
         min_depth_multiple=ctx.config.min_depth_multiple,
         acknowledged_exclusions=frozenset(ctx.config.acknowledged_exclusions),
@@ -324,6 +352,7 @@ def _stage_sensitivity(ctx: StageContext) -> StageResult:
         candidate_caps=ctx.config.sensitivity_candidate_caps,
         ownership_concentrations=ctx.config.sensitivity_ownership_concentrations,
         ownership_uncertainty_sd=0.25,
+        resizable_field_size_fractions=ctx.config.sensitivity_resizable_field_size_fractions,
         simulations=ctx.config.sensitivity_simulations,
         evaluation_batch_size=50,
         candidate_generation=ctx.config.candidate_generation,
@@ -366,7 +395,7 @@ STAGES: tuple[Stage, ...] = (
         "contest": "contest-detail.json",
         "player_pools": "player-pools-by-tier.json",
         "datagolf_ranks": "datagolf-player-ranks.json",
-    }, _stage_capture),
+    }, _stage_capture, side_inputs=(RANK_OVERRIDES_FILENAME,)),
     Stage("enrich", {
         "pre_tournament": "pre-tournament.json",
         "player_decompositions": "player-decompositions.json",
@@ -428,7 +457,7 @@ def run_splash_week(
             stage_records.append(record)
             continue
 
-        inputs_hash = _stage_inputs_hash(stage, config, contest_ref, upstream)
+        inputs_hash = _stage_inputs_hash(stage, config, contest_ref, upstream, week_dir)
         cached = prior.get(stage.name)
         # A stage skips only if it is not being force-rerun, its outputs all
         # exist, and the recorded inputs_hash still matches.
@@ -527,17 +556,25 @@ def _stage_inputs_hash(
     config: SplashRunConfig,
     contest_ref: str | None,
     upstream: dict[str, dict[str, str]],
+    week_dir: Path,
 ) -> str:
     upstream_hashes = {
         name: {label: _hash_file(Path(path)) for label, path in outputs.items()}
         for name, outputs in upstream.items()
     }
-    return stable_hash({
+    payload: dict[str, Any] = {
         "stage": stage.name,
         "contest_ref": contest_ref,
         "config": _config_view(config),
         "upstream": upstream_hashes,
-    })
+    }
+    # Only added when a stage declares side inputs, so hashes for every other
+    # stage stay byte-identical to previously recorded manifests.
+    if stage.side_inputs:
+        payload["side_inputs"] = {
+            name: _hash_file(week_dir / name) for name in stage.side_inputs
+        }
+    return stable_hash(payload)
 
 
 # ---------------------------------------------------------------------------

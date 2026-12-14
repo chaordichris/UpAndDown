@@ -74,6 +74,8 @@ def build_lineup_card(
         raise ValueError(f"{portfolio_name} report is not playable: {report.get('no_play_reasons', [])}")
 
     lineups = _manual_lineups(report, portfolio)
+    caveats = list(DEFAULT_CAVEATS)
+    caveats.extend(_resizing_caveats(portfolio_artifact.get("contest", {}), portfolio_name))
     card = {
         "card_type": "splash_final_lineup_card",
         "portfolio_name": portfolio_name,
@@ -101,10 +103,30 @@ def build_lineup_card(
             "sensitivity_summary": sensitivity_summary_path,
             "sensitivity_artifact_hash": sensitivity_summary.get("artifact_hash"),
         },
-        "caveats": list(DEFAULT_CAVEATS),
+        "caveats": caveats,
     }
     card["artifact_hash"] = stable_hash(card)
     return card
+
+
+def _resizing_caveats(contest: dict[str, Any], portfolio_name: str) -> list[str]:
+    if contest.get("resizing_mode") != "RESIZABLE":
+        return []
+    fill_ratio = contest.get("fill_ratio")
+    field_size = contest.get(f"{portfolio_name}_assumed_field_size")
+    fill_pct = f"{fill_ratio:.0%}" if fill_ratio is not None else "an unknown share"
+    field_note = f"a field of {field_size} entries" if field_size is not None else "a smaller field"
+    return [
+        (
+            f"Contest is RESIZABLE and was {fill_pct} filled at capture time "
+            f"({contest.get('filled_entries')}/{contest.get('max_entries')} entries). "
+            f"This portfolio assumes {field_note} with a proportionally scaled payout "
+            "table, not the full advertised prize pool. Splash's actual resizing "
+            "algorithm is not confirmed — this is a documented approximation, not a "
+            "verified mechanic. See the preflight report's fill-risk check for "
+            "current fill."
+        )
+    ]
 
 
 def render_lineup_card_text(card: dict[str, Any]) -> str:

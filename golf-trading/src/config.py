@@ -167,6 +167,9 @@ class SplashConfig:
         self.sensitivity_ownership_concentrations: tuple[float, ...] = tuple(
             d.get("sensitivity_ownership_concentrations", [0.75, 1.0, 1.25])
         )
+        self.sensitivity_resizable_field_size_fractions: tuple[float, ...] = tuple(
+            d.get("sensitivity_resizable_field_size_fractions", [0.0, 0.5, 1.0])
+        )
         self.max_fixture_age_hours: float = d.get("max_fixture_age_hours", 72.0)
         self.min_depth_multiple: float = d.get("min_depth_multiple", 2.0)
         self.series: str = d.get("series", "rungood")

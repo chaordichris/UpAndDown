@@ -10,6 +10,7 @@ from src.fantasy.splash.integrity import (
     check_anchor_sanity,
     check_fixture_freshness,
     check_missing_anchors,
+    check_resizable_contest_fill_risk,
     check_tier_anchor_coverage,
     check_tier_pool_depth,
     check_unranked_players,
@@ -19,12 +20,37 @@ from src.fantasy.splash.integrity import (
 )
 from src.fantasy.splash.models import (
     DataGolfScoreAnchor,
+    SplashContest,
     SplashContestPlayerPool,
     SplashPlayer,
     SplashPlayerMapping,
     SplashPlayerMappingReviewItem,
+    SplashRosterRule,
     SplashTier,
 )
+
+
+def _contest(*, resizing_mode: str | None, filled_entries: int | None, max_entries: int | None) -> SplashContest:
+    return SplashContest(
+        splash_id="contest-1",
+        name="Test Contest",
+        contest_type="player_tier",
+        status="SCHEDULED",
+        entry_fee_cents=1000,
+        entry_fee_dollars=10.0,
+        prize_pool_cents=875000,
+        prize_pool_dollars=8750.0,
+        filled_entries=filled_entries,
+        max_entries=max_entries,
+        max_entries_per_user=30,
+        resizing_mode=resizing_mode,
+        payout_ladder=(),
+        scoring_rules=(),
+        roster_rule=SplashRosterRule(6, 6, 1, 0, None, "golf_score", None, "r"),
+        slates=(),
+        tiers=(),
+        inputs_hash="contest",
+    )
 
 
 def _player(splash_id: str, name: str, rank: int | None, tier_id: int = 1) -> SplashPlayer:
@@ -182,6 +208,38 @@ class TestMappings:
         pool = _pool((), (), review_items=(item,))
         assert check_unresolved_mappings(pool).passed
 
+    def test_acknowledged_exclusion_is_excluded_from_block(self) -> None:
+        item = SplashPlayerMappingReviewItem(
+            splash_player_id="x",
+            splash_player_name="Rank Mismatch",
+            splash_datagolf_rank=30,
+            reason="datagolf_rank_mismatch",
+            candidates=("Some Candidate",),
+            inputs_hash="review",
+        )
+        pool = _pool((), (), review_items=(item,))
+
+        check = check_unresolved_mappings(pool, acknowledged_exclusions=frozenset({"x"}))
+
+        assert check.passed
+        assert check.data["acknowledged_excluded_count"] == 1
+
+    def test_non_acknowledged_unresolved_mapping_still_blocks(self) -> None:
+        item = SplashPlayerMappingReviewItem(
+            splash_player_id="x",
+            splash_player_name="Rank Mismatch",
+            splash_datagolf_rank=30,
+            reason="datagolf_rank_mismatch",
+            candidates=("Some Candidate",),
+            inputs_hash="review",
+        )
+        pool = _pool((), (), review_items=(item,))
+
+        check = check_unresolved_mappings(pool, acknowledged_exclusions=frozenset({"some-other-id"}))
+
+        assert not check.passed
+        assert check.data["acknowledged_excluded_count"] == 1
+
 
 class TestAnchorsAndPlayers:
     def test_missing_anchor_names_players(self) -> None:
@@ -243,3 +301,49 @@ class TestRunPreflight:
         a = run_preflight(pool, anchors)
         b = run_preflight(pool, anchors)
         assert a.inputs_hash == b.inputs_hash
+
+    def test_resizable_check_included_and_non_blocking_when_contest_passed(self) -> None:
+        pool, anchors = _clean_pool()
+        contest = _contest(resizing_mode="RESIZABLE", filled_entries=148, max_entries=1000)
+        report = run_preflight(pool, anchors, contest=contest)
+        check = next(c for c in report.checks if c.check_id == "resizable_contest_fill_risk")
+        assert check.severity == SEVERITY_WARN
+        assert not check.passed
+        # a warn-severity failure never blocks the run
+        assert report.passed
+
+    def test_resizable_check_absent_when_no_contest_passed(self) -> None:
+        pool, anchors = _clean_pool()
+        report = run_preflight(pool, anchors)
+        assert "resizable_contest_fill_risk" not in {c.check_id for c in report.checks}
+
+
+class TestResizableContestFillRisk:
+    def test_underfilled_resizable_contest_warns(self) -> None:
+        contest = _contest(resizing_mode="RESIZABLE", filled_entries=148, max_entries=1000)
+        check = check_resizable_contest_fill_risk(contest)
+        assert check.severity == SEVERITY_WARN
+        assert not check.passed
+        assert check.data["fill_ratio"] == 0.148
+
+    def test_well_filled_resizable_contest_passes(self) -> None:
+        contest = _contest(resizing_mode="RESIZABLE", filled_entries=800, max_entries=1000)
+        check = check_resizable_contest_fill_risk(contest)
+        assert check.passed
+
+    def test_guaranteed_contest_always_passes_regardless_of_fill(self) -> None:
+        contest = _contest(resizing_mode="GUARANTEED", filled_entries=10, max_entries=1000)
+        check = check_resizable_contest_fill_risk(contest)
+        assert check.passed
+        assert check.data["fill_ratio"] is None
+
+    def test_resizable_contest_missing_fill_data_passes_uncertain(self) -> None:
+        contest = _contest(resizing_mode="RESIZABLE", filled_entries=None, max_entries=1000)
+        check = check_resizable_contest_fill_risk(contest)
+        assert check.passed
+        assert check.data["fill_ratio"] is None
+
+    def test_custom_warn_threshold(self) -> None:
+        contest = _contest(resizing_mode="RESIZABLE", filled_entries=600, max_entries=1000)
+        assert check_resizable_contest_fill_risk(contest, fill_warn_threshold=0.5).passed
+        assert not check_resizable_contest_fill_risk(contest, fill_warn_threshold=0.7).passed

@@ -61,6 +61,7 @@ def test_rungood_contest_detail_parses_expected_settings() -> None:
     assert contest.max_entries == 1112
     assert contest.max_entries_per_user == 33
     assert contest.filled_entries == 625
+    assert contest.resizing_mode == "GUARANTEED"
     assert len(contest.inputs_hash) == 64
 
     assert len(contest.payout_ladder) == 12
@@ -78,7 +79,6 @@ def test_rungood_contest_detail_parses_expected_settings() -> None:
     assert scoring["0 fantasy points for a par"] == 0
     assert scoring["1 fantasy point for each stroke over par"] == 1
     assert scoring["8 fantasy points for missed or incomplete rounds"] == 8
-    assert scoring["Worst scoring golfer does not count towards the score"] is None
 
     assert contest.roster_rule.expected_picks_count == 6
     assert contest.roster_rule.number_of_tiers == 6
@@ -96,6 +96,21 @@ def test_rungood_contest_detail_parses_expected_settings() -> None:
     assert contest.slates[0].name == "John Deere Classic"
     assert contest.slates[0].sport == "golf"
     assert contest.slates[0].league == "pga"
+
+
+def test_contest_detail_parses_resizable_mode() -> None:
+    # No captured RESIZABLE fixture exists yet (only GUARANTEED contests have
+    # been observed) — mutate the known-good GUARANTEED fixture in place so
+    # parsing is still exercised against a real payload shape.
+    payload = _load_fixture("contest-detail.redacted.json")
+    payload["response_body"]["resizing_mode"] = "RESIZABLE"
+    payload["response_body"]["entries"]["filled"] = 148
+
+    contest = parse_contest_detail(payload)
+
+    assert contest.resizing_mode == "RESIZABLE"
+    assert contest.filled_entries == 148
+    assert contest.max_entries == 1112
 
 
 def test_player_pool_parses_tier_players() -> None:

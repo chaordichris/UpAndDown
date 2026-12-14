@@ -256,12 +256,38 @@ def run_list_candidates(args: argparse.Namespace) -> None:
             print("No candidates found.")
             return
 
+        # side= is a raw DataGolf player ID, which is unreadable at the point of
+        # deciding a bet. The names are already reachable through the
+        # player_id_1/player_id_2 foreign keys, so resolve them in one query.
+        player_ids = {candidate.player_id_1 for candidate in candidates}
+        player_ids.update(
+            candidate.player_id_2
+            for candidate in candidates
+            if candidate.player_id_2 is not None
+        )
+        names = {
+            player.player_id: player.name_canonical
+            for player in session.query(Player)
+            .filter(Player.player_id.in_(player_ids))
+            .all()
+        }
+
         for candidate in candidates:
             stale = " stale" if candidate.staleness_flag else ""
             odds = candidate.book_american_odds if candidate.book_american_odds is not None else "missing"
+            # Fall back to the ID rather than hiding a candidate whose Player
+            # row is somehow missing — a silent gap here is worse than an ugly line.
+            player = names.get(candidate.player_id_1, candidate.side)
+            # One-sided markets (top_N, make_cut, outright_win) have no opponent.
+            versus = (
+                f" vs={names.get(candidate.player_id_2, candidate.player_id_2)}"
+                if candidate.player_id_2 is not None
+                else ""
+            )
             print(
                 f"candidate_id={candidate.candidate_id} tournament_id={candidate.tournament_id} "
-                f"market={candidate.market_type} side={candidate.side} book={candidate.book} "
+                f"market={candidate.market_type} side={candidate.side} "
+                f"player={player}{versus} book={candidate.book} "
                 f"odds={odds} edge={candidate.edge_pct:.2%}{stale}"
             )
 

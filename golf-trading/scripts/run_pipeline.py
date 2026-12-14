@@ -150,6 +150,30 @@ def _ensure_players_from_outrights(session, player_entries: list[dict]) -> dict[
     return player_map
 
 
+def _matchup_player_names(match_list: list[dict]) -> dict[str, str]:
+    """Map datagolf_id -> display name for every golfer in a matchup response.
+
+    Display-only. The outright pipeline already builds an equivalent map so its
+    results table shows names; the matchup table printed bare DataGolf IDs,
+    which are unreadable at the point of deciding a bet.
+
+    Mirrors the id/name key fallbacks in ``_ensure_players_from_matchups``
+    (DataGolf uses both ``p1_datagolf_id`` and ``p1_dg_id`` depending on the
+    endpoint), but is kept separate because that function's job is creating
+    Player rows, not rendering.
+    """
+    names: dict[str, str] = {}
+    for entry in match_list:
+        n_players = 3 if "p3_player_name" in entry else 2
+        for i in range(1, n_players + 1):
+            pk = f"p{i}"
+            dg_id = entry.get(f"{pk}_datagolf_id", entry.get(f"{pk}_dg_id", ""))
+            if not dg_id:
+                continue
+            names[str(dg_id)] = entry.get(f"{pk}_player_name", str(dg_id))
+    return names
+
+
 def _resolve_requested_books(books: list[str], available: list[str]) -> list[str]:
     """Cross-reference requested books against what's actually in the response.
 
@@ -682,13 +706,16 @@ def run_pipeline(
 
     # -- 4. Display results ------------------------------------------------
     if passing:
+        player_names = _matchup_player_names(match_list)
         print(f"\n{'='*72}")
         print(f"{'Player':<22} {'vs':<22} {'Book':<12} {'Edge':>6} {'Fair':>6} {'NoVig':>6} {'Line':>6}")
         print(f"{'='*72}")
         for e in sorted(passing, key=lambda x: x.edge, reverse=True):
-            opp = e.opponent_id or ""
+            name = player_names.get(e.datagolf_id, e.datagolf_id)
+            opp_id = e.opponent_id or ""
+            opp = player_names.get(opp_id, opp_id)
             print(
-                f"{e.datagolf_id:<22} {opp:<22} {e.book_id:<12} "
+                f"{name:<22} {opp:<22} {e.book_id:<12} "
                 f"{e.edge:>5.1%} {e.fair_prob:>5.1%} {e.book_no_vig_prob:>5.1%} "
                 f"{e.book_american_odds:>+5d}"
             )

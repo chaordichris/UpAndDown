@@ -36,6 +36,7 @@ def test_risk_candidate_generation_default_replay_contract_is_stable() -> None:
     }
     assert first["edges"]["dg_primary_edge"]["edge"] == fixture["expected"]["primary_edge"]
     assert first["edges"]["dg_negative_edge"]["edge"] == fixture["expected"]["negative_edge"]
+    assert all(edge["vig_removed"] is True for edge in first["edges"].values())
     assert first["candidate_summary"] == {
         "with_p_values": 0,
         "passes_fdr": 2,

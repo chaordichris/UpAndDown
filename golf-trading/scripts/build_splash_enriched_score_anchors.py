@@ -12,14 +12,14 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.fantasy.splash.io_utils import (  # noqa: E402
-    fixture_path as _fixture_path,
-    load_json as _load_json,
-    write_json as _write_json,
-)
+from src.fantasy.splash.io_utils import fixture_path as _fixture_path  # noqa: E402
+from src.fantasy.splash.io_utils import load_json as _load_json  # noqa: E402
+from src.fantasy.splash.io_utils import write_json as _write_json  # noqa: E402
 from src.storage.hashing import stable_hash  # noqa: E402
 
 SOURCE = "datagolf_enriched_sg_transform_score_anchor_for_splash_sensitivity"
+SIMULATION_PROBABILITY_FLOOR = 0.001
+SIMULATION_PROBABILITY_CEILING = 0.999
 
 
 def main() -> None:
@@ -121,7 +121,7 @@ def build_enriched_score_anchors(
         if decomposition_row is None:
             review_items.append(_review_item(row, "missing_datagolf_player_decomposition"))
             continue
-        make_cut_probability = _required_float(
+        make_cut_probability, make_cut_inputs = _required_probability(
             forecast_row,
             "make_cut",
             row,
@@ -173,6 +173,9 @@ def build_enriched_score_anchors(
                     "fantasy_projection_player_name": (
                         projection_row.get("player_name") if projection_row else None
                     ),
+                    "raw_make_cut": make_cut_inputs["raw_value"],
+                    "make_cut_source_unit": make_cut_inputs["source_unit"],
+                    "make_cut_probability_transform": make_cut_inputs["transform"],
                     "final_pred_sg_per_round": final_pred,
                     "baseline_pred_sg_per_round": decomposition_row.get("baseline_pred"),
                     "std_deviation_sg_per_round": player_sd,
@@ -197,8 +200,10 @@ def build_enriched_score_anchors(
 
     review = {
         "policy": (
-            "Runnable DataGolf-enriched Splash score anchors. Make-cut and finish "
-            "probabilities come directly from DataGolf pre-tournament forecasts. "
+            "Runnable DataGolf-enriched Splash score anchors. Make-cut probabilities "
+            "come from DataGolf pre-tournament forecasts and are normalized to the "
+            "open interval required by the Splash simulator, with raw values retained "
+            "in datagolf_inputs. Finish probabilities come directly from DataGolf. "
             "Score moments are an auditable SG-to-relative-strokes transform from "
             "DataGolf player decompositions; they are not observed total-strokes "
             "score distributions."
@@ -261,6 +266,53 @@ def _required_float(
         review_items.append(_review_item(rank_row, f"missing_required_{key}"))
         return None
     return float(value)
+
+
+def _required_probability(
+    source_row: dict[str, Any],
+    key: str,
+    rank_row: dict[str, Any],
+    review_items: list[dict[str, Any]],
+) -> tuple[float | None, dict[str, Any]]:
+    raw_value = source_row.get(key)
+    raw_float = _required_float(source_row, key, rank_row, review_items)
+    if raw_float is None:
+        return None, {"raw_value": raw_value, "source_unit": "missing", "transform": "missing"}
+
+    source_unit = "probability"
+    probability = raw_float
+    transforms: list[str] = []
+    if raw_float > 1.0:
+        if raw_float > 100.0:
+            review_items.append(_review_item(rank_row, f"invalid_required_{key}_probability"))
+            return None, {
+                "raw_value": raw_value,
+                "source_unit": "invalid",
+                "transform": "invalid",
+            }
+        probability = raw_float / 100.0
+        source_unit = "percent"
+        transforms.append("percent_to_probability")
+
+    if probability < 0.0:
+        review_items.append(_review_item(rank_row, f"invalid_required_{key}_probability"))
+        return None, {
+            "raw_value": raw_value,
+            "source_unit": source_unit,
+            "transform": "invalid",
+        }
+    if probability <= 0.0:
+        probability = SIMULATION_PROBABILITY_FLOOR
+        transforms.append("floor_applied_to_keep_simulation_probability_open_interval")
+    elif probability >= 1.0:
+        probability = SIMULATION_PROBABILITY_CEILING
+        transforms.append("ceiling_applied_to_keep_simulation_probability_open_interval")
+
+    return probability, {
+        "raw_value": raw_value,
+        "source_unit": source_unit,
+        "transform": "+".join(transforms) if transforms else "none",
+    }
 
 
 def _review_item(row: dict[str, Any], status: str) -> dict[str, Any]:

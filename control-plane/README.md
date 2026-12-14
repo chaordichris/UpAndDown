@@ -2,8 +2,9 @@
 
 A local, zero-build daily trading desk. Open it each morning and see, in one
 screen: what trades each strategy recommends today, what positions are open,
-where exposure is concentrated, and one-click buttons to run the underlying
-pipelines.
+and where exposure is concentrated. Its buttons are limited to safe,
+parameter-free maintenance actions; tournament-week pipelines run through the
+CLI.
 
 ## Architecture: artifact-contract hub
 
@@ -20,8 +21,8 @@ pipelines.
 ┌───────────────┴───────────────────────────────────────┴──────────────────┐
 │  Strategy pods (Python, CLI-first, independently testable)               │
 │  • sportsbook-edges  → scripts/run_pipeline.py + export_control_plane…  │
-│  • splash-dfs        → scripts/run_splash_workflow.py + exporter         │
-│  • pm-market-making  → scripts/mm_simulate.py + exporter (scaffold)      │
+│  • splash-dfs        → scripts/run_splash_week.py + exporter             │
+│  • pm-market-making  → status-artifact scaffold (no runnable simulator)  │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -43,7 +44,7 @@ Refresh data for the dashboard (also available as a button in the UI):
 
 ```bash
 cd ../golf-trading
-python scripts/export_control_plane_status.py
+PYTHONPATH=. .venv/bin/python scripts/export_control_plane_status.py
 ```
 
 ## Configuration

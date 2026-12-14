@@ -22,10 +22,19 @@ CONFIG = rw.SplashRunConfig(simulations=10, sensitivity_simulations=5)
 # Fake stage handlers
 # ---------------------------------------------------------------------------
 
-def _writer(name: str):
+def _writer(name: str, side_inputs: tuple[str, ...] = ()):
     def handler(ctx: rw.StageContext) -> rw.StageResult:
+        # A production stage that reads a side input writes different output
+        # when that side input changes -- capture applying rank overrides is
+        # exactly this. Mirroring it lets the tests observe invalidation
+        # propagating downstream instead of stopping at the edited stage.
+        side = {
+            filename: (ctx.week_dir / filename).read_text()
+            for filename in side_inputs
+            if (ctx.week_dir / filename).exists()
+        }
         for label, path in ctx.output_paths.items():
-            rw._write_json(path, {"stage": name, "label": label})
+            rw._write_json(path, {"stage": name, "label": label, "side_inputs": side})
         return rw.StageResult()
 
     return handler
@@ -45,8 +54,11 @@ def _fake_stages(*, block_preflight: bool = False) -> tuple[rw.Stage, ...]:
         if stage.name == "preflight":
             handler = _fake_preflight(block_preflight)
         else:
-            handler = _writer(stage.name)
-        stages.append(rw.Stage(stage.name, stage.outputs, handler))
+            handler = _writer(stage.name, stage.side_inputs)
+        # side_inputs must be mirrored from the real stage: it feeds the
+        # inputs_hash, so dropping it here would quietly stop exercising
+        # side-input cache invalidation.
+        stages.append(rw.Stage(stage.name, stage.outputs, handler, side_inputs=stage.side_inputs))
     return tuple(stages)
 
 
@@ -95,6 +107,59 @@ def test_config_change_invalidates_cache(tmp_path) -> None:
     )
     # Config feeds every inputs_hash, so nothing may skip on a config change.
     assert all(s["status"] == "completed" for s in changed["stages"])
+
+
+def test_editing_a_side_input_invalidates_the_capture_cache(tmp_path) -> None:
+    """A rank-override edit must not be masked by a warm cache.
+
+    This is the whole point of declaring side_inputs: the overrides file is read
+    by capture but not produced by it, so without it in the inputs_hash a
+    re-run would skip capture and silently ignore the repair.
+    """
+    overrides = tmp_path / rw.RANK_OVERRIDES_FILENAME
+    overrides.write_text("[]\n")
+    _run(tmp_path)
+    assert all(s["status"] == "skipped" for s in _run(tmp_path)["stages"])
+
+    overrides.write_text('[{"splash_player_name": "Kris Ventura"}]\n')
+    rerun = {s["name"]: s["status"] for s in _run(tmp_path)["stages"]}
+
+    assert rerun["capture"] == "completed"
+    # And the invalidation has to propagate, or anchors would still be built
+    # from the pre-override ranks.
+    assert rerun["anchors"] == "completed"
+    assert rerun["preflight"] == "completed"
+
+
+def test_creating_a_side_input_invalidates_the_capture_cache(tmp_path) -> None:
+    """Going from no overrides file to one is the common repair path."""
+    _run(tmp_path)
+    (tmp_path / rw.RANK_OVERRIDES_FILENAME).write_text('[{"splash_player_name": "X"}]\n')
+
+    assert {s["name"]: s["status"] for s in _run(tmp_path)["stages"]}["capture"] == "completed"
+
+
+def test_side_inputs_do_not_perturb_hashes_of_other_stages(tmp_path) -> None:
+    """Stages that declare no side inputs must hash exactly as before.
+
+    Guards the conditional in _stage_inputs_hash: adding the key unconditionally
+    would invalidate every previously recorded manifest in the repo.
+    """
+    manifest = _run(tmp_path)
+    by_name = {s["name"]: s for s in manifest["stages"]}
+    no_side_input = rw.Stage("anchors", rw.STAGES[2].outputs, _writer("anchors"))
+
+    assert no_side_input.side_inputs == ()
+    assert by_name["anchors"]["inputs_hash"] == rw._stage_inputs_hash(
+        no_side_input,
+        CONFIG,
+        "contest-1",
+        {
+            name: {label: str(tmp_path / fn) for label, fn in stage.outputs.items()}
+            for name, stage in ((s.name, s) for s in rw.STAGES[:2])
+        },
+        tmp_path,
+    )
 
 
 def test_force_from_reruns_from_stage_onward(tmp_path) -> None:
