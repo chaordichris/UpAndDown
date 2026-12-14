@@ -72,6 +72,26 @@ class SplashLineupSimulationResult:
 
 
 @dataclass(frozen=True)
+class SplashLineupScenarioResult:
+    """Aligned samples from one complete contest field, before aggregation."""
+
+    lineup_id: str
+    scores: tuple[float, ...]
+    payouts_cents: tuple[float, ...]
+    ranks: tuple[int, ...]
+    inputs_hash: str
+
+
+@dataclass(frozen=True)
+class SplashScoreSettlement:
+    entry_id: str
+    score: float
+    rank: int
+    tie_count: int
+    payout_cents: float
+
+
+@dataclass(frozen=True)
 class SplashOpponentLineupAssumptions:
     public_contest_size: int
     seed: int
