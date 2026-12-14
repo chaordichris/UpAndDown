@@ -15,7 +15,7 @@ from src.fantasy.splash.parser import parse_contest_detail, parse_contest_player
 from src.ingestion.datagolf import extract_dg_model_version
 from src.storage.hashing import stable_hash
 
-DECISION_VERSION = "splash-decision-evidence-v1"
+DECISION_VERSION = "splash-decision-evidence-v2"
 BOUND_FILES = {
     "capture": {
         "contest": "contest-detail.json",
@@ -53,9 +53,9 @@ def verify_artifact(artifact: dict[str, Any]) -> None:
 
 
 def _probability(value: Any, unit: str) -> float:
-    if unit not in {"percent", "fraction"}:
-        raise ValueError("forecast probability units must be explicit percent or fraction")
-    result = float(value) / (100 if unit == "percent" else 1)
+    if unit != "fraction":
+        raise ValueError("DataGolf percent-format probability payloads use numeric fractions")
+    result = float(value)
     if not math.isfinite(result) or not 0 <= result <= 1:
         raise ValueError("forecast probability is outside its declared unit range")
     return result
@@ -156,12 +156,16 @@ def admit_decision_directory(directory: Path, *, max_forecast_age_hours: float) 
         capture_rows = [row for row in enrichment["captures"] if row["label"] == "pre_tournament"]
         if len(capture_rows) != 1:
             raise ValueError("forecast units require one matching capture record")
-        unit = capture_rows[0]["params"]["odds_format"]
+        provider_format = capture_rows[0]["params"]["odds_format"]
+        if provider_format != "percent":
+            raise ValueError("DataGolf probability admission requires odds_format=percent")
+        unit = "fraction"
         if capture_rows[0]["endpoint"] != "/preds/pre-tournament":
             raise ValueError("unexpected forecast source endpoint")
         identity.update(
             {
                 "probability_unit": unit,
+                "provider_odds_format": provider_format,
                 "snapshot_identity": stable_hash(
                     {key: data[key] for key in ("pre_tournament", "player_decompositions")}
                 ),

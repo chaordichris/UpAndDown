@@ -159,8 +159,8 @@ def archive(root, token="one", week="2026-01-05"):
         "event_name": "Synthetic Open",
         "last_updated": published,
         "baseline": [
-            {"dg_id": "a", "player_name": "Alpha Golfer", "make_cut": 0.5},
-            {"dg_id": "b", "player_name": "Bravo Golfer", "make_cut": 80},
+            {"dg_id": "a", "player_name": "Alpha Golfer", "make_cut": 0.005},
+            {"dg_id": "b", "player_name": "Bravo Golfer", "make_cut": 0.8},
         ],
     }
     moments = {
@@ -232,6 +232,51 @@ def test_admission_binds_full_files_and_normalizes_sub_one_percent_probabilities
     p = tmp_path / "player-decompositions.json"
     p.write_text(p.read_text().replace('"final_pred": 2', '"final_pred": 9'))
     assert "full-file hash mismatch" in decision(tmp_path)["reasons"][0]
+
+
+def test_actual_datagolf_percent_format_is_fractional_not_percentage_points(tmp_path):
+    fixture = json.loads(
+        (
+            Path(__file__).parents[1] / "fixtures/splash/datagolf-probability-contract.json"
+        ).read_text()
+    )
+    archive(tmp_path)
+    path = tmp_path / "pre-tournament.json"
+    payload = json.loads(path.read_text())
+    expected = fixture["player"]["make_cut"]
+    payload["baseline"][0]["make_cut"] = expected
+    write_json(path, payload)
+    refresh_manifest(tmp_path)
+    admitted = decision(tmp_path)
+    assert admitted["status"] == "admitted"
+    assert admitted["identity"]["provider_odds_format"] == "percent"
+    assert admitted["identity"]["probability_unit"] == "fraction"
+    assert (
+        next(row for row in admitted["features"] if row["player_id"] == "a")["make_cut_probability"]
+        == expected
+    )
+    payload["baseline"][0]["make_cut"] = 80
+    write_json(path, payload)
+    refresh_manifest(tmp_path)
+    assert decision(tmp_path)["status"] == "blocked"
+
+
+def test_obsolete_scaled_decision_contract_cannot_be_replayed_as_valid(tmp_path):
+    campaign, _ = freeze_example(tmp_path)
+    for entry in campaign["cases"]:
+        entry["decision"]["version"] = "splash-decision-evidence-v1"
+        entry["decision"] = seal_artifact(
+            {
+                k: v
+                for k, v in entry["decision"].items()
+                if k not in {"inputs_hash", "artifact_hash"}
+            }
+        )
+    campaign = seal_artifact(
+        {k: v for k, v in campaign.items() if k not in {"inputs_hash", "artifact_hash"}}
+    )
+    with pytest.raises(ValueError, match="obsolete decision probability contract"):
+        run_development_campaign(campaign, outcome_root=tmp_path / "outcomes")
 
 
 @pytest.mark.parametrize(

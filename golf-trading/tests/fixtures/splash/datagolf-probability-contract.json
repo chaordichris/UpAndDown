@@ -1,0 +1,10 @@
+{
+  "evidence_kind": "observed_archive_subset",
+  "event_name": "The Open Championship",
+  "provider_odds_format": "percent",
+  "numeric_probability_unit": "fraction",
+  "source_file_sha256": "fe67d84ae21da6c8953316605cd0585ab5fb05255ee53343e574cbd1934af370",
+  "full_source_aggregates": {"player_count": 156, "win_probability_sum": 0.9999999999999967, "top_20_probability_sum": 20.0},
+  "scope": "One actual row plus full-file aggregate checks; not the full forecast",
+  "player": {"player_name": "Scheffler, Scottie", "make_cut": 0.884416666666667, "win": 0.10475, "top_20": 0.626880444879195}
+}

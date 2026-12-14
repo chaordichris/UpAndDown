@@ -348,6 +348,15 @@ only when the evidence shows cross-module reasoning is required.
 
 ### Splash research — Payout-focused Bayesian portfolios
 
+**Input-contract correction (2026-12-14):** observed cut calibration exposed a
+100-fold scaling bug in research admission v1. DataGolf's `percent` format carries
+[0,1] numbers. Admission v2 preserves those fractions, records provider format
+separately and rejects old decisions on campaign replay. Do not reuse v1 campaign
+results as valid evidence. Raw inputs/old artifacts remain intact; corrected
+development reassessment still loses fees in Open/Wyndham. See the
+[unit correction](splash-probability-units.md). Live weekly anchor ingestion was
+already preserving [0,1] values and is unchanged.
+
 **Accepted research direction (2026-12-13):** a DataGolf-anchored Bayesian strategy
 focused on winning lineups and a tested downside hedge. See
 [Splash strategy research](splash-strategy-research.md).
