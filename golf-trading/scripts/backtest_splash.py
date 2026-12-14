@@ -214,6 +214,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     exclusive = args.command in {
+        "admit-decisions",
         "freeze-campaign",
         "capture-campaign",
         "run-campaign",

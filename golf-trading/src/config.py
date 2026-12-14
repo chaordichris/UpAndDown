@@ -156,6 +156,7 @@ class SplashConfig:
         self.research_backtest: dict[str, Any] = d.get("research_backtest", {})
         self.research_joint: dict[str, Any] = d.get("research_joint", {})
         self.research_selection: dict[str, Any] = d.get("research_selection", {})
+        self.research_calibration: dict[str, Any] = d.get("research_calibration", {})
         self.datagolf_base_url: str = d["datagolf_base_url"]
         self.tiers: tuple[int, ...] = tuple(d.get("tiers", [1, 2, 3, 4, 5, 6]))
         self.player_pool_limit: int = d.get("player_pool_limit", 50)

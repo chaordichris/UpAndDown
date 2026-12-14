@@ -140,6 +140,10 @@ splash:
     min_conditional_recovery_cents: 1
     max_expected_hedge_cost_cents: 20
     max_target_probability_cost: 0.05
+  research_calibration:
+    bin_edges: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+    minimum_classified_fraction: 0.90
+    reference_probability: 0.5
   # DataGolf feeds base (enrichment stage).
   datagolf_base_url: https://feeds.datagolf.com
   # Player tiers to capture and roster.
