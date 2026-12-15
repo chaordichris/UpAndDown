@@ -140,6 +140,124 @@ splash:
     min_conditional_recovery_cents: 1
     max_expected_hedge_cost_cents: 20
     max_target_probability_cost: 0.05
+  # Research-only declared aliases; never rewrites historic admission or production overrides.
+  research_ownership:
+    minimum_coverage: 1.0
+    alpha_grid: [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+    prior_alpha_mean: 1.0
+    prior_alpha_sd: 0.75
+    week_likelihood_weight: 50.0
+    predictive_fields: 100
+    seed: 20261230
+    aliases:
+      - splash_name: Matthew McCarty
+        datagolf_id: '28635'
+        datagolf_name: McCarty, Matt
+        splash_country: UNITED STATES
+        datagolf_country: USA
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: John Keefer
+        datagolf_id: '32457'
+        datagolf_name: Keefer, Johnny
+        splash_country: UNITED STATES
+        datagolf_country: USA
+        evidence_note: https://baylorbears.com/news/2025/5/14/mens-golf-no-johnny-really
+      - splash_name: Nicolas Echavarria
+        datagolf_id: '22833'
+        datagolf_name: Echavarria, Nico
+        splash_country: COLOMBIA
+        datagolf_country: COL
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Josele Ballester
+        datagolf_id: '28473'
+        datagolf_name: Ballester, Jose Luis
+        splash_country: SPAIN
+        datagolf_country: ESP
+        evidence_note: https://rfegolf.es/noticia/entrevista-jose-luis-ballester-para-ganar-tienes-que-haber-perdido-antes
+      - splash_name: Travis Smyth
+        datagolf_id: '19232'
+        datagolf_name: Smyth, Trav
+        splash_country: AUSTRALIA
+        datagolf_country: AUS
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Angel Ayora Fanegas
+        datagolf_id: '30445'
+        datagolf_name: Ayora, Angel
+        splash_country: SPAIN
+        datagolf_country: ESP
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Baard Bjoernevik Skogen
+        datagolf_id: '22489'
+        datagolf_name: Skogen, Baard
+        splash_country: NORWAY
+        datagolf_country: NOR
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Daniel Brown
+        datagolf_id: '20766'
+        datagolf_name: Brown, Dan
+        splash_country: ENGLAND
+        datagolf_country: ENG
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Eugenio Lopez-Chacarra
+        datagolf_id: '26745'
+        datagolf_name: Chacarra, Eugenio
+        splash_country: SPAIN
+        datagolf_country: ESP
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Jayden Trey Schaper
+        datagolf_id: '26991'
+        datagolf_name: Schaper, Jayden
+        splash_country: SOUTH AFRICA
+        datagolf_country: RSA
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Thomas Sloman
+        datagolf_id: '24055'
+        datagolf_name: Sloman, Tom
+        splash_country: ENGLAND
+        datagolf_country: ENG
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Zachary Bauchou
+        datagolf_id: '19846'
+        datagolf_name: Bauchou, Zach
+        splash_country: UNITED STATES
+        datagolf_country: USA
+        evidence_note: Declared research alias from unique event-roster name pair and matching
+          country in byte-bound Splash/forecast sources; not production approved.
+      - splash_name: Kris Ventura
+        datagolf_id: '15651'
+        datagolf_name: Ventura, Kristoffer
+        splash_country: NORWAY
+        datagolf_country: NOR
+        evidence_note: https://okstate.com/sports/mens-golf/roster/kristoffer-ventura/5148
+      - splash_name: Benjamin James
+        datagolf_id: '29827'
+        datagolf_name: James, Ben
+        splash_country: UNITED STATES
+        datagolf_country: USA
+        evidence_note: https://www.pgatour.com/article/news/latest/2025/04/04/amateur-ben-james-works-into-contention-friday-71-valero-texas-open-san-antonio-university-of-virginia
+      - splash_name: Jeongwoo Ham
+        datagolf_id: '17872'
+        datagolf_name: Ham, Jeong Woo
+        splash_country: SOUTH KOREA
+        datagolf_country: KOR
+        evidence_note: Explicit first-name spacing reconciliation in paired event snapshots;
+          research only.
+      - splash_name: Cameron Davis
+        datagolf_id: '17786'
+        datagolf_name: Davis, Cam
+        splash_country: AUSTRALIA
+        datagolf_country: AUS
+        evidence_note: Declared research alias with unique event and country evidence; not
+          production approved.
   # Conditional subscription sensitivity only; no live policy or inferred ROI.
   research_economics:
     objectives:

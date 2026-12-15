@@ -513,7 +513,8 @@ modeled annual fees projects -$63 after data cost (38% year-end recovery) in
 the ordinary ranked field, +$225 (46%) with noisy rank weights, and -$839 (18%)
 with half SG mean signal. Ordinary annual-mean MC SE is about $203 before model
 uncertainty. Profitable concentrated chalk produces 108 identical lineups versus
-three observed in Wyndham; it does not establish a purchase case. The mapped
+two observed among submitted Wyndham rosters (corrected from three empty
+rosters); it does not establish a purchase case. The mapped
 Tier 6 pool covers only 72.8% of observed ownership. See
 [subscription study](splash-subscription-sensitivity.md) for immutable artifacts,
 audit, controls, chronology and caveats. Required `make test`: 854 passed;
@@ -522,6 +523,17 @@ Next: reconcile omitted identities and fit/test ownership using the existing
 inspected Open/Wyndham captures; no need to wait for prospective data for that
 engineering step. Archive access and untouched evaluation remain later gates.
 No production policy, capital allocation or subscription/account setting changed.
+
+**Ownership identity/accounting reconstruction (2026-12-15):** separate research
+artifacts now reconcile Open 156 and Wyndham 144 golfers, covering 100% of
+observed picks in all tiers. Missing world ranks no longer block unique research
+identities; explicit guarded alias declarations remain separate from production
+overrides. Two unpicked Wyndham players without forecast rows remain unresolved.
+The duplication diagnostic is corrected: Open 1,106 submitted / 6 empty / max 4
+identical rosters; Wyndham 331 submitted / 3 empty / max 2. Earlier six/three
+maxima counted empty entries. Original admissions and all frozen simulations
+remain intact. See [ownership accounting](splash-ownership.md). Next handoff:
+earlier-event fit and frozen Wyndham development evaluation; no live gate opens.
 
 ## 4. Handoff contract for future agents
 
