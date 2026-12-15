@@ -262,3 +262,19 @@ def test_explicit_model_stress_preserves_source_identity_and_frozen_policies():
     bad["anchors"][0]["make_cut_probability"] = 0.1
     with pytest.raises(ValueError):
         evaluate_research_selection(plan, rehash(bad), model_stress=stress)
+
+
+def test_every_opponent_copying_attack_restores_average_fee_drag():
+    field = replace(
+        contest(), payout_ladder=(SplashPayout("first", 1, 1, 270, 0, "synthetic-10pct-fee"),)
+    )
+    plan = freeze(field=field)
+    assert plan["policies"]["attack_cash"] == ("a",)
+    copies = tuple(replace(row, player_ids=("a",)) for row in field.public_field)
+    report = evaluate_research_selection(plan, data(seed=2), stress_public_field=copies)
+    attack = report["policies"]["attack_cash"]
+    assert attack["expected_profit_cents"] == -10
+    assert all(value == -10 for row in attack["profit_samples_cents"] for value in row)
+    assert attack["probability_any_first"] == 1
+    assert attack["probability_solo_first"] == 0
+    assert report["reselection_performed"] is False

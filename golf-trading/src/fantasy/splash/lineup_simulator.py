@@ -221,10 +221,12 @@ def settle_scoreboard(
     payouts = _payout_by_rank(payout_ladder)
     result = []
     for ids, first, last in _rank_groups(list(scores.items())):
+        # A tie group has one common share, regardless of its entry count.
+        group_payout = _tie_adjusted_payout(first, last, payouts)
         for entry_id in ids:
             result.append(SplashScoreSettlement(
                 entry_id=entry_id, score=scores[entry_id], rank=first,
-                tie_count=len(ids), payout_cents=_tie_adjusted_payout(first, last, payouts),
+                tie_count=len(ids), payout_cents=group_payout,
             ))
     return tuple(result)
 
