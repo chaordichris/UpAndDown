@@ -504,6 +504,25 @@ restricted coverage and deterministic candidate construction. See
 [conditional adapter](splash-conditional-archive.md). Next handoff: the frozen
 scenario runner and subscription recovery report; no historical/live gate opens.
 
+**Conditional subscription study complete (2026-12-15):**
+`analyze_splash_subscription.py` now freezes two objectives ($10 cash target and
+$270 subscription target), candidates, model/opponent grids and source/code
+receipts before independent evaluation. Both studies completed all 30 scenarios;
+no paid hedge qualified. The subscription-target two-entry portfolio at $2,000
+modeled annual fees projects -$63 after data cost (38% year-end recovery) in
+the ordinary ranked field, +$225 (46%) with noisy rank weights, and -$839 (18%)
+with half SG mean signal. Ordinary annual-mean MC SE is about $203 before model
+uncertainty. Profitable concentrated chalk produces 108 identical lineups versus
+three observed in Wyndham; it does not establish a purchase case. The mapped
+Tier 6 pool covers only 72.8% of observed ownership. See
+[subscription study](splash-subscription-sensitivity.md) for immutable artifacts,
+audit, controls, chronology and caveats. Required `make test`: 854 passed;
+focused lint/format/diff checks pass. New knobs: `splash.research_economics`.
+Next: reconcile omitted identities and fit/test ownership using the existing
+inspected Open/Wyndham captures; no need to wait for prospective data for that
+engineering step. Archive access and untouched evaluation remain later gates.
+No production policy, capital allocation or subscription/account setting changed.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
