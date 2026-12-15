@@ -122,6 +122,7 @@ read-only artifact dashboard with a small fixed-argument action whitelist.
 - [Backtest artifact runbook](docs/backtest-artifact-runbook.md) — Manual WS-7 replay, review, and phase-gate artifact chain
 - [Phase 3 proof runbook](docs/paper-trading-phase3-proof-runbook.md) — Operator workflow and evidence requirements
 - [Shadow-live runbook](docs/shadow-live-runbook.md) — Minimum-stake workflow and guardrails
+- [Earlier-event Splash calibration](docs/splash-earlier-cut-fit.md) — Frozen research fits and data-vintage guards
 - [Splash input readiness](docs/splash-input-readiness.md) — Field hashes and blocked course/cut evidence
 - [Splash bulletproof plan](docs/splash-bulletproof-plan.md) — DFS pod hardening sequence
 - [ADRs](docs/adr/) — Architecture decisions

@@ -458,6 +458,20 @@ prior-round/course data were admitted. Do not retrofit old pre-lock manifests.
 Next: resolve source access, capture prospective fields, reconcile identities,
 and implement/test source-backed prior course/cut inputs before positive readiness.
 
+**Earlier-event calibration smoke (2026-12-14):** `earlier_calibration.py` and
+`fit_splash_cut_calibration.py` fit a week-balanced, shrinkage log-odds offset
+using only strictly earlier events, with explicit as-of versus retrospective
+capture-vintage modes. Fit/receipt files are persisted before target outcomes
+are opened. The Open-to-Wyndham retrospective fit worsens Brier from 0.230052
+to 0.230138; no tuning or deployment followed. Actual as-of mode fails because
+the training final snapshot was captured after the target decision. See
+[earlier cut fit](splash-earlier-cut-fit.md) for commands, equations and sealed
+artifacts. New knobs: `splash.research_cut_fit`; one training week is an engineering
+smoke only. Full suite: 792 passed; new calibration module, CLI and tests pass
+focused Ruff and format checks. Existing config formatting debt is preserved. Live strategy and coherent joint cut draws are unchanged.
+Next: prospective evidence and more earlier weeks, then frozen joint/ownership
+comparisons on untouched weeks; do not claim two inspected events validate a hedge.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:

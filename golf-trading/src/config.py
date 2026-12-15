@@ -156,6 +156,7 @@ class SplashConfig:
         self.research_backtest: dict[str, Any] = d.get("research_backtest", {})
         self.research_joint: dict[str, Any] = d.get("research_joint", {})
         self.research_selection: dict[str, Any] = d.get("research_selection", {})
+        self.research_cut_fit: dict[str, Any] = d.get("research_cut_fit", {})
         self.research_calibration: dict[str, Any] = d.get("research_calibration", {})
         self.research_opponents: dict[str, Any] = d.get("research_opponents", {})
         self.datagolf_base_url: str = d["datagolf_base_url"]
