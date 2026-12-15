@@ -48,3 +48,11 @@ excludes target outcomes; explicit availability/capture times and source hashes;
 full Splash identity reconciliation. Add positive readiness only when that
 builder has meaningful replay tests. Two inspected development events do not
 provide untouched strategy validation.
+
+Access retry on 2026-12-14 restored catalog/prediction HTTP 200, while historical
+round requests still returned HTTP 403. The provider documents annual-plan raw
+archive access. A bounded historical capturer and typed normalizer now pass a
+real free-Masters sample replay (88 golfers / 284 rounds). See
+[historical round capture](splash-historical-round-capture.md). This does not
+admit course intercepts, cut rules, or old unbound fields; both original cases
+remain blocked.
