@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -163,6 +164,7 @@ def _capture_endpoint(
         "output_path": str(output_path),
         "response_status": response.status_code,
         "summary": _payload_summary(payload),
+        "file_sha256": hashlib.sha256(output_path.read_bytes()).hexdigest(),
         "inputs_hash": stable_hash(
             {
                 "label": label,

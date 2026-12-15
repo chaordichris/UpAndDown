@@ -256,6 +256,8 @@ def test_real_preflight_blocks_on_checked_in_fixtures(tmp_path) -> None:
     # Enrich outputs aren't read by preflight but must exist to seed the stage.
     rw._write_json(tmp_path / "pre-tournament.json", {})
     rw._write_json(tmp_path / "player-decompositions.json", {})
+    rw._write_json(tmp_path / "datagolf-enrichment/field-updates.json", {})
+    rw._write_json(tmp_path / "datagolf-enrichment/manifest.json", {})
     rw._write_json(tmp_path / "score-anchors-review.json", {})
 
     manifest = rw.run_splash_week(
@@ -271,3 +273,13 @@ def test_real_preflight_blocks_on_checked_in_fixtures(tmp_path) -> None:
     assert manifest["blocked_stage"] == "preflight"
     assert (tmp_path / "preflight-report.json").exists()
     assert not (tmp_path / "rungood-splash-portfolios.json").exists()
+
+
+def test_week_manifest_binds_complete_field_and_enrichment_receipt(tmp_path):
+    import hashlib
+
+    manifest = _run(tmp_path)
+    enrich = next(row for row in manifest["stages"] if row["name"] == "enrich")
+    for label in ("field_updates", "enrichment_manifest"):
+        record = enrich["outputs"][label]
+        assert record["hash"] == hashlib.sha256(rw.Path(record["path"]).read_bytes()).hexdigest()

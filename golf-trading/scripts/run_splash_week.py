@@ -230,7 +230,7 @@ def _stage_enrich(ctx: StageContext) -> StageResult:
         skill_stats="sg_putt,sg_arg,sg_app,sg_ott,sg_t2g,sg_total,driving_dist,driving_acc",
         base_url=ctx.config.datagolf_base_url,
     )
-    # Surface the two files the anchors stage consumes at the declared paths.
+    # Bind complete field membership and the enrichment receipt alongside forecasts.
     _copy(out_dir / "pre-tournament.json", ctx.output_paths["pre_tournament"])
     _copy(out_dir / "player-decompositions.json", ctx.output_paths["player_decompositions"])
     return StageResult()
@@ -399,6 +399,8 @@ STAGES: tuple[Stage, ...] = (
     Stage("enrich", {
         "pre_tournament": "pre-tournament.json",
         "player_decompositions": "player-decompositions.json",
+        "field_updates": "datagolf-enrichment/field-updates.json",
+        "enrichment_manifest": "datagolf-enrichment/manifest.json",
     }, _stage_enrich),
     Stage("anchors", {
         "score_anchors": "score-anchors-enriched.json",
