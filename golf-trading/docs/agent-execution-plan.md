@@ -535,6 +535,23 @@ maxima counted empty entries. Original admissions and all frozen simulations
 remain intact. See [ownership accounting](splash-ownership.md). Next handoff:
 earlier-event fit and frozen Wyndham development evaluation; no live gate opens.
 
+**Earlier-event ownership development check (2026-12-15):** `ownership_forecast.py`
+and `fit_splash_ownership.py` freeze a week-balanced generalized posterior over
+SG/Splash rank families and concentration before target labels are opened.
+Open→Wyndham log loss is 2.413050 versus 2.426117 for fixed SG rank-1; multiclass
+Brier is 0.877605 versus 0.883935. The gain is small. A 100-field duplicate
+check gives p10/p90 1–2 versus two observed submitted duplicates, but a further
+post-hoc pair-count check gives 0–1 versus four observed pairs; joint entrant
+styles remain unmodeled. This is one
+training week with late final-data/identity vintages on inspected events, not
+an untouched or as-of result. `ownership-fit-002` reproduces initial-run scores
+without retuning and verifies all artifact/source hashes. See
+[ownership research](splash-ownership.md). Required `make test`: 881 passed.
+Next: a separately frozen payout study with the reconstructed pool and fitted
+ownership, then more independent weeks/joint-style checks; preserve all earlier
+study artifacts. No strategy, subscription or capital change is authorized by
+these diagnostic scores.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
