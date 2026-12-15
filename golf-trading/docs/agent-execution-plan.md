@@ -447,6 +447,17 @@ focused Ruff/format/diff checks passed. New knobs are `research_calibration` and
 course/cut inputs, improve identity coverage, and fit/test ownership and joint
 score calibration using strictly earlier events and untouched evaluation weeks.
 
+**Field provenance audit (2026-12-14):** Open 156 and Wyndham 147 field IDs match
+full forecast/decomposition sets, but both remain blocked: legacy manifests do
+not byte-bind full fields, and course/cut evidence has not been admitted.
+Future enrichment receipts hash complete files; weekly manifests now include
+field and enrichment receipt outputs. See [input readiness](splash-input-readiness.md)
+for the audit command, immutable report and seeded-run contract. The documented
+historical raw catalog returned HTTP 403 with the configured credential; no
+prior-round/course data were admitted. Do not retrofit old pre-lock manifests.
+Next: resolve source access, capture prospective fields, reconcile identities,
+and implement/test source-backed prior course/cut inputs before positive readiness.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:

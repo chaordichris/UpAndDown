@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import httpx
@@ -7,7 +9,9 @@ import httpx
 from scripts.capture_datagolf_splash_enrichment import capture_datagolf_enrichment
 
 
-def test_capture_datagolf_enrichment_writes_payloads_and_safe_manifest(tmp_path, monkeypatch) -> None:
+def test_capture_datagolf_enrichment_writes_payloads_and_safe_manifest(
+    tmp_path, monkeypatch
+) -> None:
     monkeypatch.setenv("DATAGOLF_API_KEY", "secret-key")
     responses = [
         _response({"event_name": "John Deere Classic", "field": [{"dg_id": 1}]}),
@@ -35,6 +39,10 @@ def test_capture_datagolf_enrichment_writes_payloads_and_safe_manifest(tmp_path,
         "fantasy_projection_defaults_draftkings",
     ]
     assert all("key" not in capture["params"] for capture in manifest["captures"])
+    assert all(
+        row["file_sha256"] == hashlib.sha256(Path(row["output_path"]).read_bytes()).hexdigest()
+        for row in manifest["captures"]
+    )
     assert manifest["artifact_hash"]
     assert (tmp_path / "manifest.json").exists()
     assert (tmp_path / "field-updates.json").exists()
