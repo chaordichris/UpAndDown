@@ -62,3 +62,11 @@ def test_invalid_or_impossible_profit_samples_rejected(rows):
 def test_invalid_projection_controls_rejected(change):
     with pytest.raises(ValueError):
         project_subscription_season(((0,),), entry_fees_cents=500, config=cfg(**change))
+
+
+def test_season_artifact_binds_source_samples_even_when_outputs_are_equal():
+    first = project_subscription_season(((0,),), entry_fees_cents=500, config=cfg())
+    second = project_subscription_season(((0, 0),), entry_fees_cents=500, config=cfg())
+    assert first["expected_net_after_data_cents"] == second["expected_net_after_data_cents"]
+    assert first["weekly_profit_samples_hash"] != second["weekly_profit_samples_hash"]
+    assert first["artifact_hash"] != second["artifact_hash"]

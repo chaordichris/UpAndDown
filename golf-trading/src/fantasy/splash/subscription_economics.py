@@ -9,6 +9,7 @@ from statistics import fmean
 from typing import Any
 
 from src.fantasy.splash.decision_evidence import seal_artifact
+from src.storage.hashing import stable_hash
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,8 @@ def project_subscription_season(
     return seal_artifact(
         {
             "artifact_type": "splash_subscription_season",
-            "version": "splash-subscription-season-v1",
+            "version": "splash-subscription-season-v2",
+            "weekly_profit_samples_hash": stable_hash(profit_samples_cents),
             "evidence_kind": "conditional_repeated_contest_archetype",
             "config": asdict(config),
             "entry_fees_per_contest_cents": entry_fees_cents,
