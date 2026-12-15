@@ -123,6 +123,7 @@ read-only artifact dashboard with a small fixed-argument action whitelist.
 - [Phase 3 proof runbook](docs/paper-trading-phase3-proof-runbook.md) — Operator workflow and evidence requirements
 - [Shadow-live runbook](docs/shadow-live-runbook.md) — Minimum-stake workflow and guardrails
 - [Earlier-event Splash calibration](docs/splash-earlier-cut-fit.md) — Frozen research fits and data-vintage guards
+- [Historical round capture](docs/splash-historical-round-capture.md) — Bounded DataGolf capture and explicit access failures
 - [Splash input readiness](docs/splash-input-readiness.md) — Field hashes and blocked course/cut evidence
 - [Splash bulletproof plan](docs/splash-bulletproof-plan.md) — DFS pod hardening sequence
 - [ADRs](docs/adr/) — Architecture decisions

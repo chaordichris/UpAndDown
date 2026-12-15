@@ -472,6 +472,20 @@ focused Ruff and format checks. Existing config formatting debt is preserved. Li
 Next: prospective evidence and more earlier weeks, then frozen joint/ownership
 comparisons on untouched weeks; do not claim two inspected events validate a hedge.
 
+**Historical acquisition adapter (2026-12-14):** the access retry returns 200 for
+catalog/predictions but 403 for raw prior-event rounds; the provider documents
+annual-plan raw archive access. `historical_rounds.py` and
+`capture_splash_historical_rounds.py` now capture bounded explicit PGA requests,
+validate event/date/course/par identities, hash complete accepted files, and
+preserve sanitized blocked receipts. The explicitly free Masters sample passes
+with 88 golfers / 284 rounds; paid Wyndham capture remains blocked. Descriptive
+course means are not admitted joint-model intercepts. New config:
+`splash.research_history`. Full suite: 822 passed; focused Ruff/new-file formatting
+passed. See [historical round capture](splash-historical-round-capture.md) for
+commands, artifacts and schema limitations. Next: permitted course-specific
+history plus field-strength adjustment and independently sourced cut rules;
+retain field, identity and untouched-week gates before strategy validation.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
