@@ -151,7 +151,9 @@ The copying controls correctly give the one-entry attack -10% contest ROI at
 not a lower bound for the joint policy.
 
 A separate post-hoc ownership check on existing published captures found max
-identical-lineup counts of 6/1,112 for Open and 3/334 for Wyndham. The concentrated
+submitted-roster duplicate counts of 4/1,106 for Open and 2/331 for Wyndham.
+The previous six/three counts grouped empty rosters; see the corrected
+[ownership accounting](splash-ownership.md). The concentrated
 `sharp` model generates 108/334 identical lineups; its large profits are a poor
 purchase justification. Ordinary rank weights generate at most two duplicates,
 but their mean tier-marginal total-variation distance from observed Wyndham
