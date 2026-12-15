@@ -496,6 +496,14 @@ Math/context contracts pass; full local worktree and `make test`: 851 passed.
 Next handoff: conditional archive adapter, frozen assumption grid and actual
 DataGolf-derived economic sensitivity run. All historical/live gates remain intact.
 
+**Conditional archive adapter (2026-12-15):** `conditional_archive.py` now converts
+current admitted DataGolf sources into explicitly assumed full-tournament and
+restricted Splash-pool inputs, with typed scoring/candidate bounds and no final
+outcome reads. Eight focused contracts verify IDs, source bytes, numeric units,
+restricted coverage and deterministic candidate construction. See
+[conditional adapter](splash-conditional-archive.md). Next handoff: the frozen
+scenario runner and subscription recovery report; no historical/live gate opens.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
