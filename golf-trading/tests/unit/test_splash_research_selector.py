@@ -226,3 +226,39 @@ def test_identical_frozen_controls_have_zero_paired_mc_error():
     assert r["paired_target_probability_delta_vs_attack_cash"] == 0
     assert r["paired_target_delta_outer_cluster_mc_se"] == 0
     assert r["paired_profit_delta_outer_cluster_mc_se_cents"] == 0
+
+
+def test_explicit_model_stress_preserves_source_identity_and_frozen_policies():
+    from dataclasses import asdict
+
+    from src.fantasy.splash.joint_model import JointModelStress, apply_joint_stress
+
+    plan = freeze()
+    before = copy.deepcopy(plan)
+    stress = JointModelStress(0.5, 1.25, (-2, -2, -2, -2), 3)
+    evaluation = data(seed=2)
+    anchors, config = apply_joint_stress(
+        tuple(JointGolferAnchor(**r) for r in evaluation["anchors"]),
+        JointScoreConfig(**evaluation["config"]),
+        stress,
+    )
+    # Controlled draws isolate context admission; they do not assert forecasts.
+    evaluation["anchors"] = [asdict(a) for a in anchors]
+    evaluation["config"] = asdict(config)
+    evaluation = rehash(evaluation)
+    with pytest.raises(ValueError, match="differ"):
+        evaluate_research_selection(plan, evaluation)
+    report = evaluate_research_selection(plan, evaluation, model_stress=stress)
+    assert report["model_stress"] == asdict(stress)
+    assert report["reselection_performed"] is False
+    assert plan == before
+    assert report["plan_hash"] == plan["artifact_hash"]
+    for key in ("snapshot_hash", "event_id", "decision_at"):
+        bad = copy.deepcopy(evaluation)
+        bad[key] = "changed"
+        with pytest.raises(ValueError):
+            evaluate_research_selection(plan, rehash(bad), model_stress=stress)
+    bad = copy.deepcopy(evaluation)
+    bad["anchors"][0]["make_cut_probability"] = 0.1
+    with pytest.raises(ValueError):
+        evaluate_research_selection(plan, rehash(bad), model_stress=stress)

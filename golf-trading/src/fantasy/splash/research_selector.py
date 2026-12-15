@@ -12,7 +12,13 @@ from src.fantasy.splash.backtest import empirical_tail_loss
 from src.fantasy.splash.campaign import replacement_order
 from src.fantasy.splash.decision_evidence import seal_artifact, verify_artifact
 from src.fantasy.splash.history import ALLOCATION_RULE, settle_published_scoreboard
-from src.fantasy.splash.joint_model import MODEL_VERSION
+from src.fantasy.splash.joint_model import (
+    MODEL_VERSION,
+    JointGolferAnchor,
+    JointModelStress,
+    JointScoreConfig,
+    apply_joint_stress,
+)
 from src.fantasy.splash.lineup_simulator import simulate_lineup_scenarios
 from src.fantasy.splash.models import SplashLineup, SplashPayout
 from src.storage.hashing import stable_hash
@@ -343,6 +349,7 @@ def evaluate_research_selection(
     evaluation: dict[str, Any],
     *,
     stress_public_field: tuple[SplashLineup, ...] | None = None,
+    model_stress: JointModelStress | None = None,
 ) -> dict[str, Any]:
     """Score frozen policies once on independent draws, with no reselection."""
     verify_artifact(plan)
@@ -353,7 +360,19 @@ def evaluate_research_selection(
         or evaluation["config"]["seed"] == plan["selection_seed"]
     ):
         raise ValueError("evaluation must use the predeclared independent seed")
-    if stable_hash(_model_context(evaluation)) != stable_hash(plan["model_context"]):
+    expected_context = plan["model_context"]
+    if model_stress is not None:
+        anchors, config = apply_joint_stress(
+            tuple(JointGolferAnchor(**row) for row in expected_context["anchors"]),
+            JointScoreConfig(**expected_context["config"], seed=plan["evaluation_seed"]),
+            model_stress,
+        )
+        expected_context = {
+            **expected_context,
+            "anchors": [asdict(a) for a in anchors],
+            "config": {k: v for k, v in asdict(config).items() if k != "seed"},
+        }
+    if stable_hash(_model_context(evaluation)) != stable_hash(expected_context):
         raise ValueError("evaluation model, source or event settings differ from the freeze")
     data = plan["contest"]
     contest = ResearchContest(
@@ -427,6 +446,7 @@ def evaluate_research_selection(
             "plan_hash": plan["artifact_hash"],
             "evaluation_hash": evaluation["artifact_hash"],
             "opponent_field_stress": stress_public_field is not None,
+            "model_stress": asdict(model_stress) if model_stress is not None else None,
             "original_field_hash": original_field_hash,
             "evaluated_field_hash": stable_hash(contest.public_field),
             "policies": reports,

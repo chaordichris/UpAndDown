@@ -486,6 +486,16 @@ commands, artifacts and schema limitations. Next: permitted course-specific
 history plus field-strength adjustment and independently sourced cut rules;
 retain field, identity and untouched-week gates before strategy validation.
 
+**Subscription sensitivity core (2026-12-15):** the frozen selector now admits
+explicit, recorded joint-model stress without relaxing event/source/seed binding
+or reselecting policies. `subscription_economics.py` projects jointly settled
+portfolio returns with persistent parameter worlds, fully coupled within-week
+contest copies and explicit data expense. Cash with data retains the full cost;
+required ROI uses actual paid fees. See [subscription sensitivity](splash-subscription-sensitivity.md).
+Math/context contracts pass; full local worktree and `make test`: 851 passed.
+Next handoff: conditional archive adapter, frozen assumption grid and actual
+DataGolf-derived economic sensitivity run. All historical/live gates remain intact.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:

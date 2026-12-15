@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from src.fantasy.splash.backtest import aware_timestamp
@@ -38,6 +38,48 @@ class JointScoreConfig:
     inner_draws: int
     seed: int
     round_mean_relative_to_par: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class JointModelStress:
+    skill_scale: float
+    sd_scale: float
+    round_mean_relative_to_par: tuple[float, ...]
+    cut_top_n: int
+
+
+def apply_joint_stress(
+    anchors: tuple[JointGolferAnchor, ...],
+    config: JointScoreConfig,
+    stress: JointModelStress,
+) -> tuple[tuple[JointGolferAnchor, ...], JointScoreConfig]:
+    """Explicit conditional misspecification; never alter the source anchors."""
+    if (
+        not math.isfinite(stress.skill_scale)
+        or not 0 <= stress.skill_scale <= 1
+        or not math.isfinite(stress.sd_scale)
+        or stress.sd_scale <= 0
+        or type(stress.cut_top_n) is not int
+        or not 0 < stress.cut_top_n <= len(anchors)
+        or len(stress.round_mean_relative_to_par) != config.tournament_rounds
+        or any(not math.isfinite(x) for x in stress.round_mean_relative_to_par)
+    ):
+        raise ValueError("invalid declared joint-model stress")
+    return (
+        tuple(
+            replace(
+                a,
+                sg_per_round=a.sg_per_round * stress.skill_scale,
+                sd_per_round=a.sd_per_round * stress.sd_scale,
+            )
+            for a in anchors
+        ),
+        replace(
+            config,
+            cut_top_n=stress.cut_top_n,
+            round_mean_relative_to_par=stress.round_mean_relative_to_par,
+        ),
+    )
 
 
 def cut_survivors(scores: dict[str, int], top_n: int) -> set[str]:

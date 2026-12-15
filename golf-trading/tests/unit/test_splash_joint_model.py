@@ -113,3 +113,28 @@ def test_incomplete_field_and_late_or_ambiguous_evidence_rejected(kwargs):
 def test_invalid_model_assumptions_rejected(kwargs):
     with pytest.raises(ValueError):
         run(config(**kwargs))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"skill_scale": -1},
+        {"skill_scale": 1.1},
+        {"sd_scale": 0},
+        {"sd_scale": float("nan")},
+        {"cut_top_n": 0},
+        {"cut_top_n": 9},
+        {"round_mean_relative_to_par": (0,)},
+    ],
+)
+def test_invalid_model_stress_rejected(change):
+    from dataclasses import replace
+
+    from src.fantasy.splash.joint_model import JointModelStress, apply_joint_stress
+
+    anchors = (JointGolferAnchor("a", 1, 3, 0.5), JointGolferAnchor("b", 0, 3, 0.5))
+    config = JointScoreConfig(4, 2, 1, 8, 0.25, 0.25, 2, 2, 1, (0, 0, 0, 0))
+    with pytest.raises(ValueError):
+        apply_joint_stress(
+            anchors, config, replace(JointModelStress(1, 1, (0, 0, 0, 0), 1), **change)
+        )
