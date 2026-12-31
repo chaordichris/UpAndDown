@@ -10,8 +10,9 @@ from src.fantasy.splash.decision_evidence import seal_artifact, verify_artifact
 
 
 @pytest.mark.parametrize("objective", ["cash_target", "subscription_target"])
+@pytest.mark.parametrize("ownership", [False, True])
 def test_cli_freezes_all_contexts_then_evaluates_without_outcomes(
-    tmp_path, monkeypatch, objective, splash_conditional_decision
+    tmp_path, monkeypatch, objective, ownership, splash_conditional_decision
 ):
     from scripts import analyze_splash_subscription as cli
 
@@ -32,6 +33,38 @@ def test_cli_freezes_all_contexts_then_evaluates_without_outcomes(
     for row in spec["golf_scenarios"]:
         row["cut_top_n"] = 5
     spec["opponent_scenarios"] = spec["opponent_scenarios"][:2]
+    extra = []
+    if ownership:
+        from src.fantasy.splash.ownership_forecast import VERSION
+        from src.fantasy.splash.ownership_identity import IDENTITY_VERSION
+
+        identities = seal_artifact(
+            {
+                "version": IDENTITY_VERSION,
+                "decision_hash": d["artifact_hash"],
+                "identity": d["identity"],
+                "sources": d["sources"],
+                "players": [
+                    {
+                        **r,
+                        "sg_per_round": 2 - int(r["datagolf_id"]) / 10,
+                        "splash_datagolf_rank": None,
+                    }
+                    for r in d["features"]
+                ],
+            }
+        )
+        fit = seal_artifact(
+            {
+                "version": VERSION,
+                "target": identities,
+                "target_identity_hash": identities["artifact_hash"],
+                "states": [{"family": "sg_rank", "alpha": 1.0, "weight": 1.0}],
+            }
+        )
+        path = tmp_path / "fit.json"
+        path.write_text(json.dumps(fit))
+        extra = ["--ownership-fit", str(path)]
     monkeypatch.setattr(
         cli,
         "get_settings",
@@ -57,6 +90,7 @@ def test_cli_freezes_all_contexts_then_evaluates_without_outcomes(
             str(out),
             "--objective",
             objective,
+            *extra,
         ],
     )
     original = cli.evaluate_research_selection
@@ -76,7 +110,11 @@ def test_cli_freezes_all_contexts_then_evaluates_without_outcomes(
         plan["config"]["target_profit_cents"]
         == spec["objectives"][objective]["target_profit_cents"]
     )
-    assert plan["evaluation_seed"] == spec["objectives"][objective]["evaluation_seed"]
+    assert plan["evaluation_seed"] == (
+        spec["ownership_study"]["evaluation_seed"]
+        if ownership
+        else spec["objectives"][objective]["evaluation_seed"]
+    )
     assert report["scenario_probabilities_assigned"] is False
     assert report["historical_profitability_evidence"] is False
     assert len(report["scenarios"]) >= 4

@@ -67,3 +67,34 @@ def test_fixture_rejects_changed_sources_or_ambiguous_inputs(splash_conditional_
         config = cfg(cut_rounds=4)
     with pytest.raises(ValueError):
         conditional_archive_fixture(d, config)
+
+
+def test_research_pool_expands_candidates_without_changing_original_admission(
+    splash_conditional_decision,
+):
+    from src.fantasy.splash.ownership_identity import IDENTITY_VERSION
+
+    d = splash_conditional_decision
+    ids = seal_artifact(
+        {
+            "version": IDENTITY_VERSION,
+            "decision_hash": d["artifact_hash"],
+            "identity": d["identity"],
+            "sources": d["sources"],
+            "players": [
+                dict(
+                    datagolf_id=str(i),
+                    tier_id=(i + 1) // 2 if i <= 12 else 6,
+                    sg_per_round=2 - i / 10,
+                )
+                for i in range(1, 14)
+            ],
+        }
+    )
+    result = conditional_archive_fixture(d, cfg(), research_identities=ids)
+    assert len(result["contest"]["player_tiers"]) == 13
+    assert len(d["features"]) == 12
+    assert result["research_identity_hash"] == ids["artifact_hash"]
+    ids["decision_hash"] = "different"
+    with pytest.raises(ValueError, match="bound decision"):
+        conditional_archive_fixture(d, cfg(), research_identities=rehash(ids))

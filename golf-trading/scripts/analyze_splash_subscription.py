@@ -28,6 +28,7 @@ from src.fantasy.splash.models import (
 )
 from src.fantasy.splash.opponent_lineups import generate_opponent_lineup_pool
 from src.fantasy.splash.opponent_stress import OpponentStressScenario, freeze_opponent_stress
+from src.fantasy.splash.ownership_fields import OwnershipFieldConfig, generate_ownership_field
 from src.fantasy.splash.research_selector import (
     ResearchContest,
     ResearchSelectionConfig,
@@ -46,6 +47,7 @@ def main() -> None:
     parser.add_argument("--decisions", type=Path, required=True)
     parser.add_argument("--contest-id", required=True)
     parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--ownership-fit", type=Path, help="Frozen research fit and repaired pool")
     parser.add_argument(
         "--objective", choices=["cash_target", "subscription_target"], default="cash_target"
     )
@@ -66,6 +68,10 @@ def main() -> None:
             **settings.research_economics["objectives"][args.objective],
             "objective": args.objective,
         }
+        fit = json.loads(args.ownership_fit.read_text()) if args.ownership_fit else None
+        if fit is not None:
+            verify_artifact(fit)
+            spec = {**spec, **spec["ownership_study"]}
         golf = [
             (row["name"], JointModelStress(**{k: v for k, v in row.items() if k != "name"}))
             for row in spec["golf_scenarios"]
@@ -91,6 +97,7 @@ def main() -> None:
                 spec["max_candidates"],
                 spec["max_field_size"],
             ),
+            research_identities=fit["target"] if fit else None,
         )
         raw = fixture["contest"]
         ranks = fixture["opponent_rank_priors"]
@@ -134,6 +141,40 @@ def main() -> None:
         public = tuple(
             replace(row, lineup_id=f"public-{i:04d}") for i, row in enumerate(pool.lineups)
         )
+        ownership_fields = []
+        if fit is not None:
+            field_spec = spec["ownership_fields"]
+            if (
+                not field_spec
+                or len(field_spec) > spec["max_ownership_fields"]
+                or len({r["name"] for r in field_spec}) != len(field_spec)
+            ):
+                raise ValueError("invalid bounded ownership field grid")
+            for row in field_spec:
+                sampled = generate_ownership_field(
+                    fit,
+                    OwnershipFieldConfig(
+                        raw["field_size"], row["seed"], row["shared_quantile_share"]
+                    ),
+                    fixed_sg_rank=row["fixed_sg_rank"],
+                )
+                ownership_fields.append(
+                    {
+                        "scenario": row,
+                        "ownership_field": sampled,
+                        "public_field": [
+                            asdict(
+                                lineup_from_players(
+                                    lineup_id=f"public-{i:04d}",
+                                    player_ids=tuple(ids),
+                                    entry_fee_cents=raw["entry_fee_cents"],
+                                )
+                            )
+                            for i, ids in enumerate(sampled["lineups"])
+                        ],
+                    }
+                )
+            public = tuple(SplashLineup(**r) for r in ownership_fields[0]["public_field"])
         contest = ResearchContest(
             raw["contest_id"],
             fixture["event_id"],
@@ -210,6 +251,7 @@ def main() -> None:
             root / "src/storage/hashing.py",
             root / "config/settings.yaml",
             args.decisions,
+            *([args.ownership_fit] if args.ownership_fit else []),
         ]
         write(
             "experiment-freeze.json",
@@ -241,14 +283,17 @@ def main() -> None:
         )
         write("selection-draws.json", selection)
         write("frozen-policies.json", plan)
-        fields = freeze_opponent_stress(
-            plan,
-            rank_by_player=ranks,
-            scenarios=opponents,
-            max_scenarios=len(opponents),
-            max_field_size=spec["max_field_size"],
-        )
-        frozen_fields = list(fields["scenarios"])
+        if fit is None:
+            fields = freeze_opponent_stress(
+                plan,
+                rank_by_player=ranks,
+                scenarios=opponents,
+                max_scenarios=len(opponents),
+                max_field_size=spec["max_field_size"],
+            )
+            frozen_fields = list(fields["scenarios"])
+        else:
+            frozen_fields = ownership_fields
         attack_ids = plan["policies"]["attack_cash"]
         if attack_ids:
             attack = next(row for row in candidates if row.lineup_id == attack_ids[0])
