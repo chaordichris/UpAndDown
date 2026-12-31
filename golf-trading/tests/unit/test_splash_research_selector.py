@@ -99,6 +99,59 @@ def test_complementary_hedge_earns_role_and_joint_payout_is_recomputed():
     assert plan["selection_reports"]["cash"]["retained_cash_cents"] == 200
 
 
+@pytest.mark.parametrize("correlated", [False, True])
+def test_search_diagnostic_exposes_hedge_gates_and_full_fee_tail_obstruction(correlated):
+    from src.fantasy.splash.search_diagnostics import diagnose_search
+
+    joint = data(b=(-10, 10, -10, 10)) if correlated else data()
+    plan = freeze(joint)
+    before = copy.deepcopy(plan)
+    diagnostic = diagnose_search(
+        joint,
+        contest=contest(),
+        candidates=(lineup("a"), lineup("b")),
+        config=cfg(),
+        frozen_plan=plan,
+    )
+    assert len(diagnostic["portfolios"]) == 4
+    assert len(diagnostic["hedges"]) == 2
+    for hedge in diagnostic["hedges"]:
+        assert hedge["sample_tail_obstruction"] is correlated
+        assert hedge["hedge_gate_passed"] is not correlated
+        assert ("strict_tail_reduction" in hedge["failed_hedge_gates"]) is correlated
+    assert plan == before
+    assert diagnostic["forced_control_plan"]["diagnostic_forced_entries"] is True
+
+
+def test_rejection_audit_does_not_hide_negative_entries_or_relax_gates():
+    from src.fantasy.splash.search_diagnostics import diagnose_search
+
+    joint = data(a=(10,) * 4, b=(10,) * 4)
+    plan = freeze(joint)
+    diagnostic = diagnose_search(
+        joint,
+        contest=contest(),
+        candidates=(lineup("a"), lineup("b")),
+        config=cfg(),
+        frozen_plan=plan,
+    )
+    paid = [r for r in diagnostic["portfolios"] if r["lineup_ids"]]
+    assert len(paid) == 3
+    assert all(r["rejection_reasons"] == ["expected_profit_below_floor"] for r in paid)
+    assert all(not r["feasible"] for r in paid)
+    assert plan["policies"]["attack_cash"] == ()
+    assert diagnostic["forced_control_plan"]["policies"]["attack_cash"]
+    assert diagnostic["forced_control_plan"]["capital_gate_open"] is False
+    with pytest.raises(ValueError, match="differ"):
+        diagnose_search(
+            joint,
+            contest=contest(),
+            candidates=(lineup("a"), lineup("b")),
+            config=cfg(target_profit_cents=101),
+            frozen_plan=plan,
+        )
+
+
 def test_correlated_second_entry_loses_to_cash_and_own_entries_split_ties():
     plan = freeze(data(b=(-10, 10, -10, 10)))
     assert plan["policies"]["joint"] == ("a",)
@@ -278,3 +331,127 @@ def test_every_opponent_copying_attack_restores_average_fee_drag():
     assert attack["probability_any_first"] == 1
     assert attack["probability_solo_first"] == 0
     assert report["reselection_performed"] is False
+
+
+def test_broader_search_cli_freezes_both_policy_banks_before_evaluation(tmp_path, monkeypatch):
+    import sys
+    from dataclasses import asdict
+    from types import SimpleNamespace
+
+    from scripts import diagnose_splash_search as cli
+    from src.fantasy.splash.campaign import verify_source_files
+    from src.fantasy.splash.decision_evidence import verify_artifact
+
+    source = tmp_path / "source"
+    source.mkdir()
+    selection = data()
+    plan = freeze(selection)
+    target = seal_artifact({"sources": []})
+    fit = seal_artifact(
+        {
+            "target": target,
+            "target_identity_hash": target["artifact_hash"],
+            "predicted_probabilities": {"a": 0.4, "b": 0.3, "c": 0.1, "d": 0.1, "e": 0.1},
+        }
+    )
+    fit_path = tmp_path / "fit.json"
+    fit_path.write_text(json.dumps(fit))
+    fixture = {
+        "research_identity_hash": target["artifact_hash"],
+        "anchors": selection["anchors"],
+        "contest": {"player_tiers": contest().player_tiers, "entry_fee_cents": 100},
+        "candidates": [
+            {"lineup_id": r.lineup_id, "player_ids": r.player_ids}
+            for r in (lineup("a"), lineup("b"))
+        ],
+        **{
+            k: selection[k]
+            for k in (
+                "expected_field_ids",
+                "event_id",
+                "forecast_available_at",
+                "decision_at",
+                "lock_at",
+            )
+        },
+    }
+    golf = [
+        {
+            "name": name,
+            "skill_scale": scale,
+            "sd_scale": 1,
+            "cut_top_n": 2,
+            "round_mean_relative_to_par": (0,) * 4,
+        }
+        for name, scale in [("baseline", 1), ("half_skill", 0.5)]
+    ]
+    experiment = seal_artifact(
+        {"files": [], "fixture": fixture, "specification": {"golf_scenarios": golf}}
+    )
+    fields = seal_artifact(
+        {
+            "fields": [
+                {
+                    "scenario": {"name": "toy"},
+                    "public_field": [asdict(r) for r in contest().public_field],
+                }
+            ]
+        }
+    )
+    for name, artifact in [
+        ("experiment-freeze.json", experiment),
+        ("frozen-policies.json", plan),
+        ("selection-draws.json", selection),
+        ("opponent-fields-freeze.json", fields),
+    ]:
+        (source / name).write_text(json.dumps(artifact))
+    monkeypatch.setattr(
+        cli,
+        "get_settings",
+        lambda: SimpleNamespace(
+            splash=SimpleNamespace(
+                research_selection={"max_candidates": 3, "max_portfolios": 100},
+                research_opponents={"max_scenarios": 6},
+            )
+        ),
+    )
+    output = tmp_path / "run"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "diagnose",
+            "--source-run",
+            str(source),
+            "--ownership-fit",
+            str(fit_path),
+            "--experiment-id",
+            "toy-broader",
+            "--output-root",
+            str(output),
+        ],
+    )
+    original = cli.simulate_joint_prior
+    calls = 0
+
+    def checked(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        assert (output / "freeze.json").exists()
+        if calls > 1:
+            assert (output / "frozen-policies.json").exists()
+            assert (output / "forced-controls-plan.json").exists()
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "simulate_joint_prior", checked)
+    cli.main()
+    result = json.loads((output / "summary.json").read_text())
+    verify_artifact(result)
+    assert len(result["scenarios"]) == 2
+    assert result["reselection_performed"] is False
+    assert result["capital_gate_open"] is False
+    assert result["historical_profitability_evidence"] is False
+    frozen = json.loads((output / "freeze.json").read_text())
+    verify_source_files(frozen["files"])
+    with pytest.raises(SystemExit):
+        cli.main()

@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Systematic golf betting framework"
 requires-python = ">=3.11"
 dependencies = [
+    "numpy>=2.0",
     "sqlalchemy>=2.0",
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
