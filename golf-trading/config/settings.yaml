@@ -259,6 +259,13 @@ splash:
         evidence_note: Declared research alias with unique event and country evidence; not
           production approved.
   # Conditional subscription sensitivity only; no live policy or inferred ROI.
+  research_trial:
+    diagnostic_weeks: 4
+    max_entries: 2
+    max_forecast_age_hours: 72.0
+    primary_policy: attack_cash
+    target_profit_cents: 27000
+    required_policies: [cash, mean_score_one, attack_cash, joint, attack_hedge_or_cash]
   research_economics:
     # Separate inspected-development experiment; old seeds/studies remain intact.
     ownership_study:

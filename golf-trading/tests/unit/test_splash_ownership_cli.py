@@ -75,3 +75,19 @@ def test_unavailable_target_preserves_preceding_fit(tmp_path, monkeypatch, owner
         cli.main()
     assert (out / "fit.json").exists() and (out / "freeze.json").exists()
     assert not (out / "evaluation.json").exists()
+
+
+def test_fit_only_does_not_require_or_open_target_labels(
+    tmp_path, monkeypatch, ownership_case_factory
+):
+    out = setup_args(tmp_path, monkeypatch, ownership_case_factory, valid_target=False)
+    argv = list(sys.argv)
+    index = argv.index("--target-capture")
+    del argv[index : index + 2]
+    argv.append("--fit-only")
+    monkeypatch.setattr(sys, "argv", argv)
+    cli.main()
+    assert (out / "fit.json").exists()
+    assert not (out / "target-observations.json").exists()
+    assert not (out / "evaluation.json").exists()
+    assert json.loads((out / "freeze.json").read_text())["target_capture_path"] is None

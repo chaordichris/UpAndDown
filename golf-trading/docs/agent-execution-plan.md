@@ -552,6 +552,33 @@ ownership, then more independent weeks/joint-style checks; preserve all earlier
 study artifacts. No strategy, subscription or capital change is authorized by
 these diagnostic scores.
 
+**Opening-season preparation (2026-12-31):** the payout runner now accepts a
+frozen ownership fit and its reconstructed research pool. A fresh $270-target
+experiment uses four opponent fields across the five existing golf stresses;
+the declared selector chooses cash for attack/joint/hedge policies. The forced
+single-entry mean-score control has baseline fitted-field modeled net -$1.64
+on a $5 fee; this is conditional simulation, not realized performance or an
+exhaustive search. The 25% shared-rank style stress preserves tier marginals
+but produces median 159 duplicate pairs versus four observed; retain as a
+stress and do not promote it as calibrated dependence. Old studies are intact.
+
+`prepare_splash_season.py` adds an immutable four-week paper protocol, complete
+capture-byte/membership audit, pre-lock proposal packet and JSON/Markdown weekly
+scorecards/summary. `fit_splash_ownership.py --fit-only` no longer needs target
+outcomes. Late training captures, changed sources/code, late packets and
+incomplete identities block prospective registration. The offline rehearsal
+passes and legacy Wyndham correctly blocks on missing field-byte binding.
+Full `make test`: 903 passed; focused Ruff passes. Knobs:
+`splash.research_trial` and `splash.research_economics.ownership_study`.
+See [season preparation](splash-season-preparation.md) for immutable artifact
+locations, commands, results and limits. No subscription or capital change.
+
+Next: capture/register the first supported future week before lock; record every
+skipped week and reason. Use the frozen paper protocol, preserve no-entry choices,
+and collect more independent weeks for joint ownership/style estimation. Do not
+tune the shared-style share to the inspected Wyndham target. Course/cut evidence,
+archive access and untouched strategy validation remain open research gates.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:

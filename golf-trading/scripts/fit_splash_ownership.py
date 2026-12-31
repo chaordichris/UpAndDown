@@ -24,10 +24,19 @@ def main() -> None:
     parser.add_argument("--decisions", type=Path, required=True)
     parser.add_argument("--training-capture", type=Path, required=True)
     parser.add_argument("--target-contest", required=True)
-    parser.add_argument("--target-capture", type=Path, required=True)
+    parser.add_argument("--target-capture", type=Path)
+    parser.add_argument(
+        "--fit-only",
+        action="store_true",
+        help="Freeze a future target without opening its outcomes",
+    )
     parser.add_argument("--output-root", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if not args.fit_only and args.target_capture is None:
+            raise ValueError("--target-capture is required unless --fit-only")
+        if args.fit_only and args.target_capture is not None:
+            raise ValueError("--fit-only does not accept target outcomes")
         if args.output_root.exists():
             raise ValueError("ownership runs are immutable; choose a new directory")
         universe = json.loads(args.decisions.read_text())
@@ -76,7 +85,9 @@ def main() -> None:
                     "predictive_fields": spec["predictive_fields"],
                     "seed": spec["seed"],
                 },
-                "target_capture_path": str(args.target_capture.resolve()),
+                "target_capture_path": str(args.target_capture.resolve())
+                if args.target_capture
+                else None,
                 "target_ownership_read": False,
                 "files": [
                     {"path": str(p.resolve()), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
@@ -100,6 +111,9 @@ def main() -> None:
             ("freeze.json", receipt),
         ]:
             write(name, data)
+        if args.fit_only:
+            print(f"Frozen ownership fit without target outcomes: {args.output_root}")
+            return
         # Evaluation labels are first opened after the fit/protocol exist on disk.
         target = observe_ownership(
             target_ids,

@@ -158,6 +158,7 @@ class SplashConfig:
         self.research_selection: dict[str, Any] = d.get("research_selection", {})
         self.research_ownership: dict[str, Any] = d.get("research_ownership", {})
         self.research_economics: dict[str, Any] = d.get("research_economics", {})
+        self.research_trial: dict[str, Any] = d.get("research_trial", {})
         self.research_history: dict[str, Any] = d.get("research_history", {})
         self.research_cut_fit: dict[str, Any] = d.get("research_cut_fit", {})
         self.research_calibration: dict[str, Any] = d.get("research_calibration", {})
