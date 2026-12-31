@@ -219,6 +219,249 @@ def decision(root):
     return seal_artifact(base)
 
 
+def trial_example(root):
+    from src.fantasy.splash.ownership_forecast import VERSION
+    from src.fantasy.splash.ownership_identity import reconcile_research_identities
+    from src.fantasy.splash.research_selector import SELECTOR_VERSION
+    from src.fantasy.splash.season_trial import (
+        OpeningTrialConfig,
+        audit_capture,
+        file_record,
+        freeze_protocol,
+    )
+
+    contest = archive(root)
+    enrich_dir = root / "datagolf-enrichment"
+    for name in ("pre-tournament.json", "player-decompositions.json"):
+        (enrich_dir / name).write_bytes((root / name).read_bytes())
+    write_json(
+        enrich_dir / "field-updates.json",
+        {"event_name": "Synthetic Open", "field": [{"dg_id": k} for k in ("a", "b")]},
+    )
+    enrich = json.loads((enrich_dir / "manifest.json").read_text())
+    original = enrich["captures"][0]
+    enrich["captures"] = [
+        {
+            **(original if label == "pre_tournament" else {}),
+            "label": label,
+            "file_sha256": file_record(enrich_dir / name)["sha256"],
+            "response_status": 200,
+        }
+        for label, name in [
+            ("pre_tournament", "pre-tournament.json"),
+            ("player_decompositions", "player-decompositions.json"),
+            ("field_updates", "field-updates.json"),
+        ]
+    ]
+    enrich.pop("artifact_hash")
+    enrich["artifact_hash"] = stable_hash(enrich)
+    write_json(enrich_dir / "manifest.json", enrich)
+    path = root / "week-manifest.json"
+    manifest = json.loads(path.read_text())
+    manifest["stages"][1]["outputs"].update(
+        {
+            label: {"path": str(enrich_dir / name), "hash": ""}
+            for label, name in [
+                ("field_updates", "field-updates.json"),
+                ("enrichment_manifest", "manifest.json"),
+            ]
+        }
+    )
+    write_json(path, manifest)
+    refresh_manifest(root)
+    audit = audit_capture(root, max_forecast_age_hours=72)
+    assert audit["status"] == "ready", audit["reasons"]
+    d = audit["decision"]
+    target = reconcile_research_identities(d, ())
+    fit = seal_artifact(
+        {
+            "version": VERSION,
+            "target": target,
+            "target_identity_hash": target["artifact_hash"],
+            "late_captured_training_events": [],
+            "states": [{"family": "sg_rank", "alpha": 1.0, "weight": 1.0}],
+            "predicted_probabilities": {"a": 2 / 3, "b": 1 / 3},
+            "limitations": [],
+        }
+    )
+    policies = {
+        "cash": [],
+        "mean_score_one": ["a"],
+        "attack_cash": ["a"],
+        "joint": ["a", "b"],
+        "attack_hedge_or_cash": ["a"],
+    }
+    context = {k: d["identity"][k] for k in ("event_id", "decision_at", "lock_at")}
+    context["anchors"] = [
+        {"player_id": k, "sg_per_round": sg, "sd_per_round": 3} for k, sg in [("a", 2), ("b", 1)]
+    ]
+    plan = seal_artifact(
+        {
+            "version": SELECTOR_VERSION,
+            "model_context": context,
+            "contest": {"contest_id": d["identity"]["contest_id"]},
+            "config": {"target_profit_cents": 27000},
+            "candidates": [
+                {"lineup_id": key, "player_ids": [key], "entry_fee_cents": 100}
+                for key in ("a", "b")
+            ],
+            "policies": policies,
+            "selection_reports": {
+                name: {
+                    "expected_profit_cents": 0,
+                    "target_probability": 0,
+                    "probability_any_first": 0,
+                }
+                for name in policies
+            },
+        }
+    )
+    code = root / "code.py"
+    code.write_text("# frozen contract\n")
+    protocol = freeze_protocol(
+        OpeningTrialConfig(4, 2, 72, "attack_cash", 27000, tuple(policies)),
+        frozen_at="2026-01-01T00:00:00Z",
+        code_paths=(code,),
+    )
+    return contest, protocol, audit, plan, fit
+
+
+def test_trial_packet_to_scorecard_reuses_reconciled_settlement_and_tracks_every_policy(tmp_path):
+    from src.fantasy.splash.calibration import CutCalibrationConfig
+    from src.fantasy.splash.season_trial import freeze_week, summarize_scorecards, weekly_scorecard
+
+    contest, protocol, audit, plan, fit = trial_example(tmp_path)
+    packet = freeze_week(protocol, audit, plan, fit, frozen_at="2026-01-07T12:00:00Z")
+    packet = json.loads(json.dumps(packet))
+    capture = outcome(contest)
+    card = weekly_scorecard(
+        packet,
+        capture,
+        replay_config=config(),
+        calibration_config=CutCalibrationConfig((0, 0.5, 1), 0.9, 0.5),
+        predictive_fields=10,
+        seed=123,
+    )
+    assert set(card["payouts"]["policies"]) == set(plan["policies"])
+    assert card["payouts"]["policies"]["cash"]["entry_fees_cents"] == 0
+    assert card["payouts"]["policies"]["joint"]["entry_fees_cents"] == 200
+    assert card["capital_gate_open"] is False
+    assert card["calibration"]["metrics"] is not None
+    assert card["observed_duplication"]["duplicate_pairs"] == 0
+    assert summarize_scorecards([card])["policies"]["joint"]["entry_fees_cents"] == 200
+    with pytest.raises(ValueError, match="one protocol"):
+        summarize_scorecards([card, card])
+
+
+def test_trial_scorecard_cli_writes_json_and_human_report(tmp_path, monkeypatch):
+    import sys
+
+    from scripts import prepare_splash_season as cli
+    from src.fantasy.splash.season_trial import freeze_week
+
+    contest, protocol, audit, plan, fit = trial_example(tmp_path)
+    packet = freeze_week(protocol, audit, plan, fit, frozen_at="2026-01-07T12:00:00Z")
+    write_json(tmp_path / "packet.json", packet)
+    write_json(tmp_path / "capture.json", outcome(contest))
+    output = tmp_path / "scorecard.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "prepare",
+            "scorecard",
+            "--packet",
+            str(tmp_path / "packet.json"),
+            "--capture",
+            str(tmp_path / "capture.json"),
+            "--output",
+            str(output),
+        ],
+    )
+    cli.main()
+    assert json.loads(output.read_text())["capital_gate_open"] is False
+    assert "Counterfactual paper results" in output.with_suffix(".md").read_text()
+    with pytest.raises(SystemExit):
+        cli.main()
+
+
+@pytest.mark.parametrize(
+    "profits,expected_profit,expected_drawdown",
+    [([100, -150, 20], -30, 150), ([-100, -50, 200], 50, 150), ([10, 20, 30], 60, 0)],
+)
+def test_trial_summary_accumulates_fees_and_drawdown_without_promoting_capital(
+    profits, expected_profit, expected_drawdown
+):
+    from src.fantasy.splash.season_trial import summarize_scorecards
+
+    cards = [
+        seal_artifact(
+            {
+                "protocol_hash": "protocol",
+                "trial_config": {"diagnostic_weeks": 3},
+                "event_id": str(i),
+                "week_start": f"2027-01-{i + 1:02d}",
+                "payouts": {
+                    "policies": {
+                        "attack_cash": {
+                            "entry_fees_cents": 100,
+                            "counterfactual_profit_cents": value,
+                        }
+                    }
+                },
+            }
+        )
+        for i, value in enumerate(profits)
+    ]
+    report = summarize_scorecards(cards)
+    assert report["policies"]["attack_cash"]["paper_profit_cents"] == expected_profit
+    assert report["policies"]["attack_cash"]["paper_max_drawdown_cents"] == expected_drawdown
+    assert report["policies"]["attack_cash"]["entry_fees_cents"] == 300
+    assert report["diagnostic_review_due"] is True
+    assert report["capital_gate_open"] is False
+
+
+@pytest.mark.parametrize(
+    "problem", ["late", "training", "rules", "code", "anchors", "capture_bytes"]
+)
+def test_trial_freeze_fails_closed(tmp_path, problem):
+    from src.fantasy.splash.season_trial import freeze_week
+
+    contest, protocol, audit, plan, fit = trial_example(tmp_path)
+    when = "2026-01-07T12:00:00Z"
+    if problem == "late":
+        when = contest["start_date"]
+    elif problem == "training":
+        fit["late_captured_training_events"] = ["earlier"]
+    elif problem == "rules":
+        plan["config"]["target_profit_cents"] = 1000
+    elif problem == "anchors":
+        plan["model_context"]["anchors"][0]["sg_per_round"] = 99
+    elif problem == "code":
+        (tmp_path / "code.py").write_text("changed")
+    else:
+        (tmp_path / "datagolf-enrichment/field-updates.json").write_text("{}")
+
+    def rehash(row):
+        return seal_artifact(
+            {k: v for k, v in row.items() if k not in {"inputs_hash", "artifact_hash"}}
+        )
+
+    with pytest.raises(ValueError):
+        freeze_week(protocol, audit, rehash(plan), rehash(fit), frozen_at=when)
+
+
+def test_capture_rehearsal_rejects_legacy_unbound_fields_and_changed_membership(tmp_path):
+    from src.fantasy.splash.season_trial import audit_capture
+
+    archive(tmp_path)
+    assert audit_capture(tmp_path, max_forecast_age_hours=72)["status"] == "blocked"
+    trial_example(tmp_path)
+    field = tmp_path / "datagolf-enrichment/field-updates.json"
+    field.write_text('{"field": [{"dg_id": "unexpected"}]}')
+    assert audit_capture(tmp_path, max_forecast_age_hours=72)["status"] == "blocked"
+
+
 def test_admission_binds_full_files_and_normalizes_sub_one_percent_probabilities(tmp_path):
     archive(tmp_path)
     result = decision(tmp_path)

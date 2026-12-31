@@ -10,6 +10,7 @@ from typing import Any
 
 from src.fantasy.splash.campaign import verify_source_files
 from src.fantasy.splash.decision_evidence import DECISION_VERSION, verify_artifact
+from src.fantasy.splash.ownership_identity import IDENTITY_VERSION
 from src.fantasy.splash.parser import parse_contest_detail
 
 
@@ -25,7 +26,10 @@ class ConditionalArchiveConfig:
 
 
 def conditional_archive_fixture(
-    decision: dict[str, Any], config: ConditionalArchiveConfig
+    decision: dict[str, Any],
+    config: ConditionalArchiveConfig,
+    *,
+    research_identities: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     verify_artifact(decision)
     if decision["version"] != DECISION_VERSION or decision["status"] != "admitted":
@@ -81,6 +85,25 @@ def conditional_archive_fixture(
     pool = {str(row["datagolf_id"]): row["tier_id"] for row in decision["features"]}
     if len(pool) != len(decision["features"]) or not set(pool) <= set(f):
         raise ValueError("mapped pool must contain unique forecast IDs")
+    if research_identities is not None:
+        verify_artifact(research_identities)
+        verify_source_files(research_identities["sources"])
+        rows = research_identities["players"]
+        repaired = {row["datagolf_id"]: row["tier_id"] for row in rows}
+        if (
+            research_identities["version"] != IDENTITY_VERSION
+            or research_identities["decision_hash"] != decision["artifact_hash"]
+            or research_identities["identity"] != identity
+            or research_identities["sources"] != decision["sources"]
+            or len(repaired) != len(rows)
+            or not set(pool) <= set(repaired) <= set(f)
+            or any(repaired[key] != tier for key, tier in pool.items())
+            or any(
+                row["sg_per_round"] != anchor[row["datagolf_id"]]["sg_per_round"] for row in rows
+            )
+        ):
+            raise ValueError("research pool differs from bound decision/model sources")
+        pool = repaired
     requirements = {tier.tier_id: tier.number_per_tier for tier in contest.tiers}
     if any(count != 1 for count in requirements.values()) or set(pool.values()) != set(
         requirements
@@ -130,6 +153,9 @@ def conditional_archive_fixture(
         "evidence_kind": "conditional_simulation",
         "event_id": identity["event_id"],
         "decision_hash": decision["artifact_hash"],
+        "research_identity_hash": research_identities["artifact_hash"]
+        if research_identities
+        else None,
         "forecast_available_at": identity["forecast_published_at"],
         "decision_at": identity["decision_at"],
         "lock_at": identity["lock_at"],

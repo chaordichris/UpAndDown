@@ -259,7 +259,25 @@ splash:
         evidence_note: Declared research alias with unique event and country evidence; not
           production approved.
   # Conditional subscription sensitivity only; no live policy or inferred ROI.
+  research_trial:
+    diagnostic_weeks: 4
+    max_entries: 2
+    max_forecast_age_hours: 72.0
+    primary_policy: attack_cash
+    target_profit_cents: 27000
+    required_policies: [cash, mean_score_one, attack_cash, joint, attack_hedge_or_cash]
   research_economics:
+    # Separate inspected-development experiment; old seeds/studies remain intact.
+    ownership_study:
+      selection_seed: 20261231
+      evaluation_seed: 20270101
+      annual_seed: 20270102
+      max_ownership_fields: 4
+      ownership_fields:
+        - {name: fitted_independent, seed: 20261231, shared_quantile_share: 0.0, fixed_sg_rank: false}
+        - {name: fitted_independent_repeat, seed: 20270101, shared_quantile_share: 0.0, fixed_sg_rank: false}
+        - {name: assumed_rank_styles, seed: 20261231, shared_quantile_share: 0.25, fixed_sg_rank: false}
+        - {name: fixed_sg_rank_1, seed: 20261231, shared_quantile_share: 0.0, fixed_sg_rank: true}
     objectives:
       cash_target: {target_profit_cents: 1000, selection_seed: 20261220, evaluation_seed: 20261221}
       subscription_target: {target_profit_cents: 27000, selection_seed: 20261224, evaluation_seed: 20261225}
