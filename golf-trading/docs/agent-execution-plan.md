@@ -579,6 +579,31 @@ and collect more independent weeks for joint ownership/style estimation. Do not
 tune the shared-style share to the inspected Wyndham target. Course/cut evidence,
 archive access and untouched strategy validation remain open research gates.
 
+**Search rejection diagnosis and broader development bank (2026-12-31):**
+`diagnose_splash_search.py` preserves the frozen opening trial and existing
+selector/settings files. The original Wyndham bank actually has five unique
+candidates (six was its cap), 16 portfolios, and all 15 paid choices fail the
+selection EV floor. A separately frozen ownership-aware bank has 12 candidates,
+79 portfolios and independent selection/evaluation draws. Its selected $5 attack
+has baseline modeled net +$1.11 (outer-cluster MC SE $0.49), but loses its full
+fee in 90.33% of draws. The $10 joint attack has baseline net +$0.26 and becomes
+negative in some declared stresses; it is not a downside hedge. All 132
+directional pair checks fail paid-hedge qualification and cover the full tail
+mass with all-fee losses. These are conditional development simulations, not
+demonstrated historical or prospective profitability.
+
+`exact_search.py` adds a NumPy evaluator with full-artifact compatibility against
+the frozen reference, including integer tied allocations and leftover cents.
+New diagnostic artifacts carry source/runtime hashes; bounds reuse existing
+research settings. NumPy is a declared dependency. Full `make test`: 924 passed;
+focused Ruff/format/diff checks pass. See [search study](splash-search-diagnostics.md)
+for the six-case results, replay, source/seed controls and limitations.
+
+Next: independently capture event weeks and register this challenger under a
+separate prospective protocol before lock; keep the original four-week trial
+unchanged. No live deployment or capital gate opens. Paid protection is still
+unproven; retain cash as the comparison rather than relabeling a second attack.
+
 ## 4. Handoff contract for future agents
 
 Every meaningful handoff should include:
